@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">About</string>
+    <string name="about_tagline">A local-first creative studio for video, photo and design.</string>
+    <string name="about_story">MotionX is built around one belief: powerful creative tools should work on your device, respect your media, and stay out of the way of your ideas. The editing engine is non-destructive, exports are rendered locally, and cloud AI is always an explicit choice.</string>
+    <string name="about_developer">Developer</string>
+    <string name="about_github">github.com/amiraligrr</string>
+    <string name="about_engine">Engine</string>
+    <string name="about_engine_value">Jetpack Compose · Media3 Transformer · OpenGL ES</string>
+    <string name="about_version">Version</string>
+    <string name="about_licenses">Open source</string>
+    <string name="about_license_body">MotionX uses AndroidX, Jetpack Compose, Media3, Room, Hilt, Kotlin Coroutines and Kotlin Serialization under the Apache 2.0 license, and the Vazirmatn and Space Grotesk typefaces under the SIL Open Font License. Full notices are included in the release documentation.</string>
+    <string name="about_privacy">Local-first by design. Projects and source media stay on this device unless you explicitly approve a remote AI job.</string>
+    <string name="about_back">Back</string>
+    <string name="about_made_with">founded by Amiraligrr, for everyone, everywhere</string>
+</resources>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System</string>
+    <string name="settings_language_fa">فارسی</string>
+    <string name="settings_language_en">English</string>
+
+    <string name="settings_editing">Editing</string>
+    <string name="settings_watermark">Watermark corner</string>
+    <string name="settings_watermark_desc">Used for free exports. Premium exports never include a watermark.</string>
+    <string name="settings_corner_top_start">Top left</string>
+    <string name="settings_corner_top_end">Top right</string>
+    <string name="settings_corner_bottom_start">Bottom left</string>
+    <string name="settings_corner_bottom_end">Bottom right</string>
+    <string name="settings_autosave">Autosave projects</string>
+    <string name="settings_autosave_desc">Saves edits locally after each change.</string>
+
+    <string name="settings_export_defaults">Export defaults</string>
+    <string name="settings_resolution">Resolution</string>
+    <string name="settings_fps">Frame rate</string>
+    <string name="settings_codec">Codec</string>
+
+    <string name="settings_privacy">Privacy &amp; AI</string>
+    <string name="settings_remote_ai">Allow remote AI processing</string>
+    <string name="settings_remote_ai_desc">Off by default. When enabled, selected media may be uploaded to the MotionX AI gateway after an explicit confirmation for each job.</string>
+    <string name="settings_analytics">Anonymous diagnostics</string>
+    <string name="settings_analytics_desc">Off by default. Helps fix crashes; never includes media or project contents.</string>
+    <string name="settings_privacy_policy">Privacy summary</string>
+    <string name="settings_privacy_body">MotionX edits locally on your device. Original media is never modified. Project documents and thumbnails stay in app storage. Media is uploaded only when you approve a remote AI job, and only to the configured gateway. No advertising or analytics identifier is collected without your consent. Purchase records are stored locally; entitlement verification uses the store that issued the purchase. You can delete projects at any time; this never deletes your gallery originals.</string>
+    <string name="settings_ai_disclosure">AI disclosure</string>
+    <string name="settings_ai_body">On-device tools run locally. Remote AI requires the backend gateway and an explicit consent per upload. AI output may be imperfect; review results before publishing.</string>
+
+    <string name="settings_premium">Premium</string>
+    <string name="settings_premium_active">Active subscription</string>
+    <string name="settings_premium_inactive">Free plan</string>
+    <string name="settings_premium_manage">Manage subscription</string>
+    <string name="settings_premium_restore">Restore purchases</string>
+    <string name="settings_premium_restore_unavailable">Store billing is not connected in this build.</string>
+
+    <string name="settings_about">About MotionX</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_about_desc">Professional video, photo and design studio built with local-first processing.</string>
+    <string name="settings_links_github">Developer on GitHub</string>
+    <string name="settings_close">Close</string>
+    <string name="settings_premium_required">Premium</string>
+    <string name="settings_premium_notice">Premium unlocks watermark-free exports, 1440p/4K, professional effects and higher AI limits.</string>
+</resources>

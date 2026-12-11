@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="projects_title">پروژه‌ها</string>
+    <string name="projects_all">همه</string>
+    <string name="projects_video">ویدیو</string>
+    <string name="projects_photo">عکس</string>
+    <string name="projects_design">طراحی</string>
+    <string name="projects_new_video">ویدیوی جدید</string>
+    <string name="projects_new_photo">عکس جدید</string>
+    <string name="projects_rename">تغییر نام</string>
+    <string name="projects_duplicate">تکثیر</string>
+    <string name="projects_delete">حذف</string>
+    <string name="projects_delete_title">پروژه حذف شود؟</string>
+    <string name="projects_delete_message">پروژه و تاریخچه ویرایش آن از این دستگاه حذف می‌شود. فایل‌های اصلی هرگز حذف نمی‌شوند.</string>
+    <string name="projects_cancel">انصراف</string>
+    <string name="projects_confirm">حذف</string>
+    <string name="projects_save">ذخیره</string>
+    <string name="projects_empty_title">هنوز پروژه‌ای نیست</string>
+    <string name="projects_empty_message">یک ویرایش جدید شروع کن؛ با ذخیره خودکار همین‌جا نمایش داده می‌شود.</string>
+    <string name="projects_importing">در حال ساخت پروژه…</string>
+    <string name="projects_import_error">وارد کردن رسانه انتخاب‌شده ممکن نشد.</string>
+    <string name="projects_open">باز کردن</string>
+    <string name="projects_meta">%1$s · %2$s</string>
+    <string name="projects_item_count">%1$d پروژه</string>
+    <string name="projects_updated">آخرین ویرایش %1$s</string>
+</resources>

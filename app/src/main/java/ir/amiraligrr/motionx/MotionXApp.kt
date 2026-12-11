@@ -1,0 +1,377 @@
+package ir.amiraligrr.motionx
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import ir.amiraligrr.motionx.core.data.ThemeMode
+import ir.amiraligrr.motionx.core.designsystem.components.MotionXAttribution
+import ir.amiraligrr.motionx.core.designsystem.components.MotionXLogo
+import ir.amiraligrr.motionx.core.designsystem.components.MotionXPrimaryButton
+import ir.amiraligrr.motionx.core.designsystem.components.PremiumBadge
+import ir.amiraligrr.motionx.core.designsystem.theme.MotionXTheme
+import ir.amiraligrr.motionx.core.model.ProjectType
+import ir.amiraligrr.motionx.feature.about.AboutRoute
+import ir.amiraligrr.motionx.feature.ai.AiStudioRoute
+import ir.amiraligrr.motionx.feature.home.HomeRoute
+import ir.amiraligrr.motionx.feature.photo.PhotoEditorRoute
+import ir.amiraligrr.motionx.feature.projects.ProjectsRoute
+import ir.amiraligrr.motionx.feature.settings.SettingsRoute
+import ir.amiraligrr.motionx.feature.video.VideoEditorRoute
+
+object Routes {
+    const val HOME = "home"
+    const val VIDEO_STUDIO = "video_studio"
+    const val PHOTO_STUDIO = "photo_studio"
+    const val PROJECTS = "projects"
+    const val AI_STUDIO = "ai_studio"
+    const val SETTINGS = "settings"
+    const val ABOUT = "about"
+    const val PREMIUM = "premium"
+    const val VIDEO_EDITOR = "video_editor/{projectId}"
+    const val PHOTO_EDITOR = "photo_editor/{projectId}"
+
+    fun videoEditor(id: String) = "video_editor/$id"
+    fun photoEditor(id: String) = "photo_editor/$id"
+}
+
+private val topLevelRoutes = setOf(
+    Routes.HOME,
+    Routes.VIDEO_STUDIO,
+    Routes.PHOTO_STUDIO,
+    Routes.AI_STUDIO,
+    Routes.PROJECTS,
+)
+
+@Composable
+fun MotionXApp(viewModel: AppViewModel = hiltViewModel()) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val darkTheme = when (settings.themeMode) {
+        ThemeMode.DARK -> true
+        ThemeMode.LIGHT -> false
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    }
+    MotionXTheme(darkTheme = darkTheme) {
+        val navController = rememberNavController()
+        val backStackEntry by navController.currentBackStackEntryAsState()
+        val currentRoute = backStackEntry?.destination?.route
+        val showBottomBar = currentRoute in topLevelRoutes
+
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
+                if (showBottomBar) {
+                    MotionXBottomBar(
+                        currentRoute = currentRoute,
+                        onNavigate = { route -> navController.navigateTopLevel(route) },
+                    )
+                }
+            },
+        ) { padding ->
+            NavHost(
+                navController = navController,
+                startDestination = Routes.HOME,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+            ) {
+                composable(Routes.HOME) {
+                    HomeRoute(
+                        onOpenProject = { id, type ->
+                            when (type) {
+                                ProjectType.VIDEO -> navController.navigate(Routes.videoEditor(id))
+                                ProjectType.PHOTO -> navController.navigate(Routes.photoEditor(id))
+                                ProjectType.DESIGN -> Unit
+                            }
+                        },
+                        onOpenEditor = { id -> navController.navigate(Routes.videoEditor(id)) },
+                        onOpenPhotoEditor = { projectId, _ -> navController.navigate(Routes.photoEditor(projectId)) },
+                        onOpenAi = { navController.navigateTopLevel(Routes.AI_STUDIO) },
+                        onOpenDesign = null,
+                        onOpenPremium = { navController.navigate(Routes.PREMIUM) },
+                        onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                        onOpenProjects = { navController.navigateTopLevel(Routes.PROJECTS) },
+                    )
+                }
+                composable(Routes.VIDEO_STUDIO) {
+                    ProjectsRoute(
+                        initialType = ProjectType.VIDEO,
+                        onOpenProject = { id, type ->
+                            if (type == ProjectType.VIDEO) navController.navigate(Routes.videoEditor(id))
+                            else navController.navigate(Routes.photoEditor(id))
+                        },
+                    )
+                }
+                composable(Routes.PHOTO_STUDIO) {
+                    ProjectsRoute(
+                        initialType = ProjectType.PHOTO,
+                        onOpenProject = { id, type ->
+                            if (type == ProjectType.VIDEO) navController.navigate(Routes.videoEditor(id))
+                            else navController.navigate(Routes.photoEditor(id))
+                        },
+                    )
+                }
+                composable(Routes.AI_STUDIO) {
+                    AiStudioRoute()
+                }
+                composable(Routes.PROJECTS) {
+                    ProjectsRoute(
+                        initialType = null,
+                        onOpenProject = { id, type ->
+                            when (type) {
+                                ProjectType.VIDEO -> navController.navigate(Routes.videoEditor(id))
+                                ProjectType.PHOTO -> navController.navigate(Routes.photoEditor(id))
+                                ProjectType.DESIGN -> Unit
+                            }
+                        },
+                    )
+                }
+                composable(Routes.SETTINGS) {
+                    SettingsRoute(
+                        onOpenPremium = { navController.navigate(Routes.PREMIUM) },
+                        onOpenAbout = { navController.navigate(Routes.ABOUT) },
+                    )
+                }
+                composable(Routes.ABOUT) {
+                    AboutRoute(onBack = { navController.popBackStack() })
+                }
+                composable(Routes.PREMIUM) {
+                    PremiumPlaceholder(onBack = { navController.popBackStack() })
+                }
+                composable(
+                    route = Routes.VIDEO_EDITOR,
+                    arguments = listOf(navArgument("projectId") { type = NavType.StringType }),
+                ) { entry ->
+                    val projectId = entry.arguments?.getString("projectId").orEmpty()
+                    VideoEditorRoute(
+                        projectId = projectId,
+                        onBack = { navController.popBackStack() },
+                        onOpenPremium = { navController.navigate(Routes.PREMIUM) },
+                    )
+                }
+                composable(
+                    route = Routes.PHOTO_EDITOR,
+                    arguments = listOf(navArgument("projectId") { type = NavType.StringType }),
+                ) { entry ->
+                    val projectId = entry.arguments?.getString("projectId").orEmpty()
+                    PhotoEditorRoute(
+                        projectId = projectId,
+                        onBack = { navController.popBackStack() },
+                        onOpenPremium = { navController.navigate(Routes.PREMIUM) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MotionXBottomBar(currentRoute: String?, onNavigate: (String) -> Unit) {
+    NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+    ) {
+        NavigationBarItem(
+            selected = currentRoute == Routes.HOME,
+            onClick = { onNavigate(Routes.HOME) },
+            icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
+            label = { Text(stringResource(R.string.nav_home), style = MaterialTheme.typography.labelSmall) },
+        )
+        NavigationBarItem(
+            selected = currentRoute == Routes.VIDEO_STUDIO,
+            onClick = { onNavigate(Routes.VIDEO_STUDIO) },
+            icon = { Icon(Icons.Rounded.Movie, contentDescription = null) },
+            label = { Text(stringResource(R.string.nav_video), style = MaterialTheme.typography.labelSmall) },
+        )
+        NavigationBarItem(
+            selected = currentRoute == Routes.PHOTO_STUDIO,
+            onClick = { onNavigate(Routes.PHOTO_STUDIO) },
+            icon = { Icon(Icons.Rounded.PhotoCamera, contentDescription = null) },
+            label = { Text(stringResource(R.string.nav_photo), style = MaterialTheme.typography.labelSmall) },
+        )
+        NavigationBarItem(
+            selected = currentRoute == Routes.AI_STUDIO,
+            onClick = { onNavigate(Routes.AI_STUDIO) },
+            icon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) },
+            label = { Text(stringResource(R.string.nav_ai), style = MaterialTheme.typography.labelSmall) },
+        )
+        NavigationBarItem(
+            selected = currentRoute == Routes.PROJECTS,
+            onClick = { onNavigate(Routes.PROJECTS) },
+            icon = { Icon(Icons.Rounded.FolderOpen, contentDescription = null) },
+            label = { Text(stringResource(R.string.nav_projects), style = MaterialTheme.typography.labelSmall) },
+        )
+    }
+}
+
+private fun NavHostController.navigateTopLevel(route: String) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+@Composable
+private fun PremiumPlaceholder(onBack: () -> Unit) {
+    var annual by remember { mutableStateOf(true) }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.premium_back))
+            }
+            Text(stringResource(R.string.premium_placeholder_title), style = MaterialTheme.typography.titleLarge)
+        }
+        Spacer(Modifier.height(14.dp))
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.09f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f)) {
+                    Icon(
+                        Icons.Rounded.Bolt,
+                        contentDescription = null,
+                        modifier = Modifier.padding(14.dp).size(28.dp),
+                        tint = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                MotionXLogo(fontSize = 32.sp)
+                Spacer(Modifier.height(4.dp))
+                MotionXAttribution()
+                Spacer(Modifier.height(12.dp))
+                PremiumBadge()
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    stringResource(R.string.premium_placeholder_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        PlanCard(
+            title = stringResource(R.string.premium_monthly),
+            price = "—",
+            selected = !annual,
+            onClick = { annual = false },
+        )
+        Spacer(Modifier.height(8.dp))
+        PlanCard(
+            title = stringResource(R.string.premium_annual),
+            price = stringResource(R.string.premium_best_value),
+            selected = annual,
+            onClick = { annual = true },
+        )
+        Spacer(Modifier.height(14.dp))
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                stringResource(R.string.premium_billing_pending),
+                modifier = Modifier.padding(12.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        MotionXPrimaryButton(
+            text = stringResource(R.string.premium_back),
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onBack,
+        )
+    }
+}
+
+@Composable
+private fun PlanCard(title: String, price: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            1.dp,
+            if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(price, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (selected) {
+                Box(
+                    modifier = Modifier
+                        .size(16.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary),
+                )
+            }
+        }
+    }
+}

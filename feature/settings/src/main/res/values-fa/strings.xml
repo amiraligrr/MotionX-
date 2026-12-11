@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_appearance">ظاهر</string>
+    <string name="settings_theme">پوسته</string>
+    <string name="settings_theme_system">سیستم</string>
+    <string name="settings_theme_dark">تیره</string>
+    <string name="settings_theme_light">روشن</string>
+    <string name="settings_language">زبان</string>
+    <string name="settings_language_system">سیستم</string>
+    <string name="settings_language_fa">فارسی</string>
+    <string name="settings_language_en">English</string>
+
+    <string name="settings_editing">ویرایش</string>
+    <string name="settings_watermark">گوشه واترمارک</string>
+    <string name="settings_watermark_desc">برای خروجی رایگان استفاده می‌شود. خروجی ویژه هرگز واترمارک ندارد.</string>
+    <string name="settings_corner_top_start">بالا چپ</string>
+    <string name="settings_corner_top_end">بالا راست</string>
+    <string name="settings_corner_bottom_start">پایین چپ</string>
+    <string name="settings_corner_bottom_end">پایین راست</string>
+    <string name="settings_autosave">ذخیره خودکار پروژه‌ها</string>
+    <string name="settings_autosave_desc">بعد از هر تغییر، ویرایش‌ها به‌صورت محلی ذخیره می‌شوند.</string>
+
+    <string name="settings_export_defaults">پیش‌فرض خروجی</string>
+    <string name="settings_resolution">رزولوشن</string>
+    <string name="settings_fps">نرخ فریم</string>
+    <string name="settings_codec">کدک</string>
+
+    <string name="settings_privacy">حریم خصوصی و هوش مصنوعی</string>
+    <string name="settings_remote_ai">اجازه پردازش ابری هوش مصنوعی</string>
+    <string name="settings_remote_ai_desc">پیش‌فرض خاموش است. با فعال‌کردن، رسانه انتخاب‌شده فقط پس از تأیید صریح برای هر کار می‌تواند به درگاه AI MotionX ارسال شود.</string>
+    <string name="settings_analytics">تشخیص ناشناس</string>
+    <string name="settings_analytics_desc">پیش‌فرض خاموش است. برای رفع کرش کمک می‌کند و هرگز رسانه یا محتوای پروژه را شامل نمی‌شود.</string>
+    <string name="settings_privacy_policy">خلاصه حریم خصوصی</string>
+    <string name="settings_privacy_body">MotionX روی دستگاه شما ویرایش می‌کند. رسانه اصلی هرگز تغییر نمی‌کند. سند پروژه و تصاویر بندانگشتی در حافظه برنامه می‌مانند. رسانه فقط زمانی آپلود می‌شود که یک کار ابری را تأیید کنید. بدون رضایت شما شناسه تبلیغاتی یا تحلیلی جمع‌آوری نمی‌شود. سابقه خرید به‌صورت محلی ذخیره می‌شود. هر زمان می‌توانید پروژه‌ها را حذف کنید؛ نسخه اصلی گالری حذف نمی‌شود.</string>
+    <string name="settings_ai_disclosure">افشای هوش مصنوعی</string>
+    <string name="settings_ai_body">ابزارهای روی دستگاه به‌صورت محلی اجرا می‌شوند. AI ابری به درگاه بک‌اند و رضایت صریح برای آپلود نیاز دارد. خروجی AI ممکن است کامل نباشد؛ پیش از انتشار بازبینی کنید.</string>
+
+    <string name="settings_premium">اشتراک ویژه</string>
+    <string name="settings_premium_active">اشتراک فعال</string>
+    <string name="settings_premium_inactive">نسخه رایگان</string>
+    <string name="settings_premium_manage">مدیریت اشتراک</string>
+    <string name="settings_premium_restore">بازیابی خرید</string>
+    <string name="settings_premium_restore_unavailable">فروشگاه پرداخت در این نسخه متصل نیست.</string>
+
+    <string name="settings_about">درباره MotionX</string>
+    <string name="settings_version">نسخه %1$s</string>
+    <string name="settings_about_desc">استودیوی حرفه‌ای ویدیو، عکس و طراحی با پردازش محلی.</string>
+    <string name="settings_links_github">توسعه‌دهنده در گیت‌هاب</string>
+    <string name="settings_close">بستن</string>
+    <string name="settings_premium_required">ویژه</string>
+    <string name="settings_premium_notice">اشتراک ویژه خروجی بدون واترمارک، ۱۴۴۰p و ۴K، افکت‌های حرفه‌ای و سهمیه بیشتر AI را باز می‌کند.</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_studio_label">استودیوی خلاقیت</string>
+    <string name="home_headline">ایده‌ها، در حرکت.</string>
+    <string name="home_subtitle">ویدیو تدوین کن، عکس روتوش کن و محتوای شبکه اجتماعی بساز — همه در یک جا.</string>
+    <string name="home_new_video">ویدیوی جدید</string>
+    <string name="home_new_video_sub">برش، لایه و خروجی</string>
+    <string name="home_new_photo">عکس جدید</string>
+    <string name="home_new_photo_sub">روتوش و رنگ</string>
+    <string name="home_ai">استودیوی هوش مصنوعی</string>
+    <string name="home_ai_sub">ابزارهای هوشمند روی دستگاه</string>
+    <string name="home_design">طراحی</string>
+    <string name="home_design_sub">پست، استوری، کاور</string>
+    <string name="home_recent">پروژه‌های اخیر</string>
+    <string name="home_see_all">همه</string>
+    <string name="home_no_projects_title">بوم شما خالی است</string>
+    <string name="home_no_projects_message">یک ویدیو وارد کن یا طراحی را شروع کن. پروژه‌ها روی همین دستگاه ذخیره می‌شوند.</string>
+    <string name="home_templates">شروع با قالب</string>
+    <string name="home_premium_title">MotionX ویژه</string>
+    <string name="home_premium_message">واترمارک را حذف کن، همه افکت‌ها را باز کن و با کیفیت ۴K خروجی بگیر.</string>
+    <string name="home_premium_active">اشتراک ویژه فعال است — بدون واترمارک</string>
+    <string name="home_upgrade">ارتقا</string>
+    <string name="home_manage">مدیریت</string>
+    <string name="home_importing">در حال وارد کردن رسانه…</string>
+    <string name="home_import_failed">خواندن رسانه انتخاب‌شده ممکن نشد.</string>
+    <string name="home_settings">تنظیمات</string>
+    <string name="home_open_premium">ویژه</string>
+    <string name="home_project_meta">%1$s · %2$s</string>
+    <string name="home_template_post">پست اینستاگرام</string>
+    <string name="home_template_story">استوری / ریلز</string>
+    <string name="home_template_thumb">کاور یوتیوب</string>
+    <string name="home_template_poster">پوستر</string>
+    <string name="home_photo_project">عکس</string>
+    <string name="home_video_project">ویدیو</string>
+    <string name="home_design_project">طراحی</string>
+    <string name="home_untitled">بدون نام</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">درباره</string>
+    <string name="about_tagline">استودیوی خلاق محلی برای ویدیو، عکس و طراحی.</string>
+    <string name="about_story">MotionX بر یک باور ساخته شده: ابزار خلاق قدرتمند باید روی دستگاه تو کار کند، به رسانه‌ات احترام بگذارد و جلوی ایده‌هایت نباشد. موتور ویرایش غیرمخرب است، خروجی‌ها محلی رندر می‌شوند و هوش مصنوعی ابری همیشه یک انتخاب صریح است.</string>
+    <string name="about_developer">توسعه‌دهنده</string>
+    <string name="about_github">github.com/amiraligrr</string>
+    <string name="about_engine">موتور</string>
+    <string name="about_engine_value">Jetpack Compose · Media3 Transformer · OpenGL ES</string>
+    <string name="about_version">نسخه</string>
+    <string name="about_licenses">متن‌باز</string>
+    <string name="about_license_body">MotionX از AndroidX، Jetpack Compose، Media3، Room، Hilt، Kotlin Coroutines و Kotlin Serialization با مجوز Apache 2.0 و قلم‌های Vazirmatn و Space Grotesk با مجوز SIL Open Font استفاده می‌کند. اعلان کامل در مستندات انتشار آمده است.</string>
+    <string name="about_privacy">محلی‌محور به‌صورت پیش‌فرض. پروژه‌ها و رسانه اصلی تا زمانی که یک کار ابری AI را صریحاً تأیید نکنی روی این دستگاه می‌مانند.</string>
+    <string name="about_back">بازگشت</string>
+    <string name="about_made_with">founded by Amiraligrr, for everyone, everywhere</string>
+</resources>
