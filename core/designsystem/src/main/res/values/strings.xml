@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_attribution">founded by Amiraligrr, for everyone, everywhere</string>
+    <string name="brand_attribution_before">founded by </string>
+    <string name="brand_attribution_after">, for everyone, everywhere</string>
+    <string name="brand_name">Amiraligrr</string>
+    <string name="premium">PREMIUM</string>
+    <string name="free">FREE</string>
+    <string name="loading">Loading</string>
+    <string name="retry">Retry</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="more">More</string>
+    <string name="close">Close</string>
+</resources>

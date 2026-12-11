@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MotionX</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_video">Video</string>
+    <string name="nav_photo">Photo</string>
+    <string name="nav_projects">Projects</string>
+    <string name="premium_placeholder_title">MotionX Premium</string>
+    <string name="premium_placeholder_body">Monthly and annual subscriptions remove the watermark, unlock 1440p/4K exports, all professional effects and a larger AI allowance.</string>
+    <string name="premium_monthly">Monthly</string>
+    <string name="premium_annual">Annual</string>
+    <string name="premium_best_value">Best value</string>
+    <string name="premium_billing_pending">Store billing is not connected in this development build. No purchase will be made. The Myket and Bazaar billing providers are wired next.</string>
+    <string name="premium_back">Back</string>
+    <string name="nav_ai">AI</string>
+</resources>

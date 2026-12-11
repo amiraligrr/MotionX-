@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MotionX</string>
+    <string name="nav_home">خانه</string>
+    <string name="nav_video">ویدیو</string>
+    <string name="nav_photo">عکس</string>
+    <string name="nav_projects">پروژه‌ها</string>
+    <string name="premium_placeholder_title">اشتراک ویژه MotionX</string>
+    <string name="premium_placeholder_body">اشتراک ماهانه و سالانه واترمارک را حذف می‌کند، خروجی ۱۴۴۰p و ۴K، همه افکت‌های حرفه‌ای و سهمیه بیشتر AI را باز می‌کند.</string>
+    <string name="premium_monthly">ماهانه</string>
+    <string name="premium_annual">سالانه</string>
+    <string name="premium_best_value">بهترین ارزش</string>
+    <string name="premium_billing_pending">فروشگاه پرداخت در این نسخه توسعه متصل نیست و خریدی انجام نمی‌شود. اتصال Myket و Bazaar در مرحله بعد تکمیل می‌شود.</string>
+    <string name="premium_back">بازگشت</string>
+    <string name="nav_ai">هوش مصنوعی</string>
+</resources>

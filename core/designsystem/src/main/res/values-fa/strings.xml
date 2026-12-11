@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="brand_attribution">founded by Amiraligrr, for everyone, everywhere</string>
+    <string name="brand_attribution_before">founded by </string>
+    <string name="brand_attribution_after">, for everyone, everywhere</string>
+    <string name="brand_name">Amiraligrr</string>
+    <string name="premium">ویژه</string>
+    <string name="free">رایگان</string>
+    <string name="loading">در حال بارگذاری</string>
+    <string name="retry">تلاش دوباره</string>
+    <string name="cancel">انصراف</string>
+    <string name="done">انجام شد</string>
+    <string name="save">ذخیره</string>
+    <string name="delete">حذف</string>
+    <string name="duplicate">تکثیر</string>
+    <string name="more">بیشتر</string>
+    <string name="close">بستن</string>
+</resources>

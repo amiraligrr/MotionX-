@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="motionx_background">#08090C</color>
+    <color name="motionx_primary">#7C5CFF</color>
+    <color name="motionx_accent">#22D3EE</color>
+</resources>

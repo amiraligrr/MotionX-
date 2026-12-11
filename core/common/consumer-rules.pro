@@ -1,0 +1,1 @@
+# MotionX module proguard rules
