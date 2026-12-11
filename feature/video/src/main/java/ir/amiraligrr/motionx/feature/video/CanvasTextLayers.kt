@@ -64,6 +64,7 @@ fun CanvasTextLayers(
     selectedClipId: String?,
     onSelectClip: (String) -> Unit,
     onUpdateText: (String, TextSpec) -> Unit,
+    onEditText: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val active = TimelineEngine.textClips(project).filter { positionMs in it.startMs..it.endMs }
@@ -83,6 +84,7 @@ fun CanvasTextLayers(
                 selected = clip.id == selectedClipId,
                 onSelect = { onSelectClip(clip.id) },
                 onUpdateText = { updated -> onUpdateText(clip.id, updated) },
+                onEditRequested = { onEditText(clip.id) },
             )
         }
     }
@@ -98,6 +100,7 @@ private fun EditableTextLayer(
     selected: Boolean,
     onSelect: () -> Unit,
     onUpdateText: (TextSpec) -> Unit,
+    onEditRequested: () -> Unit,
 ) {
     if (widthPx <= 0f || heightPx <= 0f) return
     val density = LocalDensity.current
@@ -180,7 +183,10 @@ private fun EditableTextLayer(
                     } else Modifier
                 )
                 .pointerInput(clip.id) {
-                    detectTapGestures { onSelect() }
+                    detectTapGestures(
+                        onTap = { onSelect() },
+                        onDoubleTap = { onEditRequested() },
+                    )
                 }
                 .pointerInput(clip.id, selected) {
                     if (selected) {

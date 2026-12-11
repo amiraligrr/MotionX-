@@ -259,6 +259,10 @@ fun VideoEditorRoute(
                                     selectedClipId = state.selectedClipId,
                                     onSelectClip = viewModel::selectClip,
                                     onUpdateText = viewModel::updateText,
+                                    onEditText = { clipId ->
+                                        viewModel.selectClip(clipId)
+                                        sheet = EditorSheet.Text
+                                    },
                                     modifier = Modifier.fillMaxSize(),
                                 )
                                 PreviewControls(
