@@ -44,6 +44,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -98,9 +99,14 @@ fun EditorTimeline(
             textSize = with(density) { 9.sp.toPx() }
         }
     }
-    val clipPaint = remember(density) {
+    val clipTextColor = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
+        android.graphics.Color.WHITE
+    } else {
+        android.graphics.Color.rgb(20, 22, 28)
+    }
+    val clipPaint = remember(density, clipTextColor) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE
+            color = clipTextColor
             textSize = with(density) { 10.sp.toPx() }
             isFakeBoldText = true
         }

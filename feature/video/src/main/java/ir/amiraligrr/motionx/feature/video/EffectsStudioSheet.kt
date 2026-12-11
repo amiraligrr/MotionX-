@@ -529,22 +529,17 @@ private fun EffectParameterEditor(
                     }
                 }
                 if (frames.isNotEmpty()) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        KeyframeCurve(
-                            frames = frames,
-                            durationMs = clip.durationMs,
-                            modifier = Modifier.weight(1f).height(30.dp),
-                        )
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            items(frames, key = { it.timeMs }) { frame ->
-                                MotionXChip(
-                                    text = "${frame.timeMs / 1000f}s ×",
-                                    onClick = { onRemoveKeyframe(effect.id, spec.key, frame.timeMs) },
-                                )
-                            }
+                    KeyframeCurve(
+                        frames = frames,
+                        durationMs = clip.durationMs,
+                        modifier = Modifier.fillMaxWidth().height(30.dp),
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        items(frames, key = { it.timeMs }) { frame ->
+                            MotionXChip(
+                                text = "${frame.timeMs / 1000f}s ×",
+                                onClick = { onRemoveKeyframe(effect.id, spec.key, frame.timeMs) },
+                            )
                         }
                     }
                 }
