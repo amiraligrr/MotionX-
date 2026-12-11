@@ -35,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,12 +44,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -73,6 +77,18 @@ import ir.amiraligrr.motionx.feature.photo.PhotoEditorRoute
 import ir.amiraligrr.motionx.feature.projects.ProjectsRoute
 import ir.amiraligrr.motionx.feature.settings.SettingsRoute
 import ir.amiraligrr.motionx.feature.video.VideoEditorRoute
+
+@Composable
+private fun SystemBars(darkTheme: Boolean) {
+    val view = LocalView.current
+    val context = LocalContext.current
+    SideEffect {
+        val activity = context as? android.app.Activity ?: return@SideEffect
+        val controller = WindowCompat.getInsetsController(activity.window, view)
+        controller.isAppearanceLightStatusBars = !darkTheme
+        controller.isAppearanceLightNavigationBars = !darkTheme
+    }
+}
 
 object Routes {
     const val HOME = "home"
@@ -107,6 +123,7 @@ fun MotionXApp(viewModel: AppViewModel = hiltViewModel()) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
     MotionXTheme(darkTheme = darkTheme) {
+        SystemBars(darkTheme)
         val navController = rememberNavController()
         val backStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = backStackEntry?.destination?.route

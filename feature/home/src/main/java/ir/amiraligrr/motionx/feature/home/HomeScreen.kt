@@ -279,13 +279,6 @@ fun HomeScreen(
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
             }
-            item {
-                Spacer(Modifier.height(18.dp))
-                MotionXAttribution(
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                    fontSize = 11.sp,
-                )
-            }
         }
     }
 }
