@@ -32,7 +32,14 @@ The first redesign pass is implemented in code:
 - Editor shell: compact top bar with project meta, a cleaner preview with frame
   stepping and timecode, a five-action bottom dock with a central Add sheet, and a
   simpler layer-action sheet. Timeline paints are hoisted and clips now always show
-  video/audio/text lanes.
+  video/audio/text lanes with real filmstrip thumbnails.
+- Direct media editing: text layers are rendered interactively on the canvas while
+  preview composition excludes burned-in text. Drag a selected text to move it, pinch
+  to resize or use the corner handle, with a live selection frame. The same TextSpec is
+  burned into the export, so preview gestures and output stay consistent.
+- Project settings sheet: rename, change aspect ratio / frame rate, with a real
+  composition rebuild. Technical metadata is forced LTR so Persian RTL does not scramble
+  resolution/fps/duration strings.
 - Settings chip groups wrap with FlowRow so they no longer overflow on narrow phones.
 - App bottom navigation is a compact custom bar with restrained route fades.
 - Preview composition building was moved off the main thread to reduce edit jank.

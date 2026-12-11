@@ -125,4 +125,9 @@
     <string name="effects_roadmap">Transitions, 3D and Roto Brush are planned for the next engine release.</string>
     <string name="effects_keyframe_help">Keyframes are evaluated in clip time. Add a keyframe, move the playhead and change the value to animate.</string>
     <string name="share_video_title">Share MotionX video</string>
+    <string name="video_project_settings">Project settings</string>
+    <string name="video_canvas_warning">Changing the canvas or frame rate changes the rendered composition. Media is scaled to fit with crop.</string>
+    <string name="project_name">Project name</string>
+    <string name="aspect_ratio">Aspect ratio</string>
+    <string name="frame_rate">Frame rate</string>
 </resources>

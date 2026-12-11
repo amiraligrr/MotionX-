@@ -56,6 +56,7 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.CircularProgressIndicator
@@ -77,6 +78,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -104,7 +106,9 @@ import ir.amiraligrr.motionx.core.common.Format
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXChip
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXPrimaryButton
 import ir.amiraligrr.motionx.core.designsystem.components.PremiumBadge
+import ir.amiraligrr.motionx.core.model.AspectPreset
 import ir.amiraligrr.motionx.core.model.ExportResolution
+import ir.amiraligrr.motionx.core.model.SupportedFrameRates
 import ir.amiraligrr.motionx.core.model.MediaAsset
 import ir.amiraligrr.motionx.core.model.TextAnimation
 import ir.amiraligrr.motionx.core.model.TextSpec
@@ -123,6 +127,7 @@ private sealed interface EditorSheet {
     data object Trim : EditorSheet
     data object Audio : EditorSheet
     data object Effects : EditorSheet
+    data object Settings : EditorSheet
     data object Export : EditorSheet
 }
 
@@ -213,6 +218,7 @@ fun VideoEditorRoute(
                     },
                     onUndo = viewModel::undo,
                     onRedo = viewModel::redo,
+                    onSettings = { sheet = EditorSheet.Settings },
                     onExport = { sheet = EditorSheet.Export },
                 )
                 Box(
@@ -247,10 +253,19 @@ fun VideoEditorRoute(
                                     onSurface = { surface, width, height -> viewModel.attachSurface(surface, width, height) },
                                     onSurfaceDestroyed = { viewModel.detachSurface() },
                                 )
+                                CanvasTextLayers(
+                                    project = project,
+                                    positionMs = state.positionMs,
+                                    selectedClipId = state.selectedClipId,
+                                    onSelectClip = viewModel::selectClip,
+                                    onUpdateText = viewModel::updateText,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
                                 PreviewControls(
                                     isPlaying = state.isPlaying,
                                     positionMs = state.positionMs,
                                     durationMs = max(state.durationMs, TimelineEngine.durationMs(project)),
+                                    fps = project.canvas.fps,
                                     frameMs = (1000L / project.canvas.fps.coerceAtLeast(1)).coerceAtLeast(1L),
                                     onTogglePlayback = viewModel::togglePlayback,
                                     onStepBack = { viewModel.seekTo((state.positionMs - 1000L / project.canvas.fps).coerceAtLeast(0L)) },
@@ -273,12 +288,23 @@ fun VideoEditorRoute(
                         Text(stringResource(R.string.video_importing), style = MaterialTheme.typography.labelSmall)
                     }
                 }
+                if (selectedClip != null) {
+                    SelectedClipBar(
+                        clip = selectedClip,
+                        assetName = selectedClip.assetId?.let { assetId -> project.assets.firstOrNull { it.id == assetId }?.displayName }.orEmpty(),
+                        onTrim = { sheet = EditorSheet.Trim },
+                        onSplit = viewModel::splitAtPlayhead,
+                        onEffects = { sheet = EditorSheet.Effects },
+                        onEditText = if (selectedClip.text != null) ({ sheet = EditorSheet.Text }) else null,
+                    )
+                }
                 EditorTimeline(
                     project = project,
                     selectedClipId = state.selectedClipId,
                     positionMs = state.positionMs,
                     zoom = timelineZoom,
                     trackNames = trackNames,
+                    clipFrames = state.timelineFrames,
                     onZoomChange = { timelineZoom = it },
                     onSeek = viewModel::seekTo,
                     onSelectClip = viewModel::selectClip,
@@ -404,6 +430,16 @@ fun VideoEditorRoute(
                         },
                     )
                 }
+                EditorSheet.Settings -> project?.let { currentProject ->
+                    ProjectSettingsSheet(
+                        project = currentProject,
+                        onDismiss = { sheet = null },
+                        onApply = { title, canvas ->
+                            viewModel.updateProjectSettings(title, canvas)
+                            sheet = null
+                        },
+                    )
+                }
                 EditorSheet.Export -> ExportSheet(
                     export = state.export,
                     isPremium = state.isPremium,
@@ -441,6 +477,7 @@ private fun EditorTopBar(
     onBack: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
+    onSettings: () -> Unit,
     onExport: () -> Unit,
 ) {
     Row(
@@ -460,19 +497,31 @@ private fun EditorTopBar(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                "$meta · " + stringResource(if (saving) R.string.video_saving else R.string.video_saved),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    meta,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (saving) {
+                    Spacer(Modifier.width(6.dp))
+                    CircularProgressIndicator(modifier = Modifier.size(9.dp), strokeWidth = 1.2.dp)
+                }
+            }
         }
         IconButton(onClick = onUndo, enabled = canUndo) {
             Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = stringResource(R.string.video_undo))
         }
         IconButton(onClick = onRedo, enabled = canRedo) {
             Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = stringResource(R.string.video_redo))
+        }
+        IconButton(onClick = onSettings) {
+            Icon(Icons.Rounded.Tune, contentDescription = stringResource(R.string.video_project_settings), modifier = Modifier.size(19.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Surface(
             onClick = onExport,
@@ -489,6 +538,66 @@ private fun EditorTopBar(
                 Spacer(Modifier.width(5.dp))
                 Text(stringResource(R.string.video_export), style = MaterialTheme.typography.labelMedium)
             }
+        }
+    }
+}
+
+@Composable
+private fun SelectedClipBar(
+    clip: ir.amiraligrr.motionx.core.model.TimelineClip,
+    assetName: String,
+    onTrim: () -> Unit,
+    onSplit: () -> Unit,
+    onEffects: () -> Unit,
+    onEditText: (() -> Unit)? = null,
+) {
+    val isText = clip.text != null
+    val icon = when {
+        isText -> Icons.Rounded.TextFields
+        clip.assetId != null && assetName.isNotBlank() -> Icons.Rounded.Movie
+        else -> Icons.Rounded.Movie
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(horizontal = 12.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            (clip.text?.text?.take(24) ?: assetName.ifBlank { stringResource(R.string.video_no_clip) }),
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            Format.duration(clip.durationMs),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.width(4.dp))
+        if (onEditText != null) {
+            IconButton(onClick = onEditText, modifier = Modifier.size(28.dp)) {
+                Icon(Icons.Rounded.TextFields, contentDescription = stringResource(R.string.text_title_edit), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+            }
+        } else {
+            IconButton(onClick = onTrim, modifier = Modifier.size(28.dp)) {
+                Icon(Icons.Rounded.Crop, contentDescription = stringResource(R.string.video_tool_trim), modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        IconButton(onClick = onSplit, modifier = Modifier.size(28.dp)) {
+            Icon(Icons.Rounded.ContentCut, contentDescription = stringResource(R.string.video_tool_split), modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        IconButton(onClick = onEffects, modifier = Modifier.size(28.dp)) {
+            Icon(Icons.Rounded.AutoAwesome, contentDescription = stringResource(R.string.video_tool_effects), modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -528,30 +637,16 @@ private fun PreviewControls(
     isPlaying: Boolean,
     positionMs: Long,
     durationMs: Long,
+    fps: Int,
     frameMs: Long,
     onTogglePlayback: () -> Unit,
     onStepBack: () -> Unit,
     onStepForward: () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        if (!isPlaying) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.42f))
-                    .clickable(onClick = onTogglePlayback),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Rounded.PlayArrow,
-                    contentDescription = stringResource(R.string.video_preview_play),
-                    tint = Color.White,
-                    modifier = Modifier.size(27.dp),
-                )
-            }
-        }
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+        ) {
         Row(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -585,15 +680,16 @@ private fun PreviewControls(
                 )
             }
             Text(
-                Format.timecode(positionMs, 30),
+                Format.timecode(positionMs, fps),
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.White.copy(alpha = 0.9f),
             )
             Text(
-                " / ${Format.timecode(durationMs, 30)}",
+                " / ${Format.timecode(durationMs, fps)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.White.copy(alpha = 0.5f),
             )
+        }
         }
     }
 }
@@ -830,6 +926,80 @@ private fun MoreAction(
                 color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
             )
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProjectSettingsSheet(
+    project: ir.amiraligrr.motionx.core.model.MotionXProject,
+    onDismiss: () -> Unit,
+    onApply: (String, ir.amiraligrr.motionx.core.model.CanvasSpec) -> Unit,
+) {
+    var name by remember(project.id) { mutableStateOf(project.title) }
+    var aspect by remember(project.id) {
+        mutableStateOf(AspectPreset.entries.firstOrNull { it.width == project.canvas.width && it.height == project.canvas.height } ?: AspectPreset.LANDSCAPE_16_9)
+    }
+    var fps by remember(project.id) { mutableIntStateOf(project.canvas.fps) }
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 18.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column {
+                Text(stringResource(R.string.video_project_settings), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "${aspect.width} × ${aspect.height} · $fps FPS",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = onDismiss) {
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.export_close))
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it.take(80) },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.project_name)) },
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium,
+        )
+        Spacer(Modifier.height(14.dp))
+        Text(stringResource(R.string.aspect_ratio), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            AspectPreset.entries.forEach { preset ->
+                MotionXChip(
+                    text = preset.label,
+                    selected = aspect == preset,
+                    onClick = { aspect = preset },
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.frame_rate), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SupportedFrameRates.forEach { value ->
+                MotionXChip(text = "$value", selected = fps == value, onClick = { fps = value })
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            stringResource(R.string.video_canvas_warning),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(14.dp))
+        MotionXPrimaryButton(
+            text = stringResource(R.string.text_update),
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { onApply(name, aspect.canvas.copy(fps = fps)) },
+        )
     }
 }
 

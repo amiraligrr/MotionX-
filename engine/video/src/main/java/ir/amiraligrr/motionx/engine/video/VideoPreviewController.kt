@@ -34,6 +34,7 @@ class VideoPreviewController(context: Context) {
             context = appContext,
             project = project,
             includeWatermark = includeWatermark,
+            includeText = false,
         )
         setComposition(composition, autoPlay = false)
     }

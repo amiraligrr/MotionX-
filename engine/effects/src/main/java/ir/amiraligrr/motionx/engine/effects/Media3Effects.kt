@@ -21,10 +21,13 @@ object Media3Effects {
         project: MotionXProject,
         showWatermark: Boolean,
         watermarkCorner: WatermarkCorner,
+        includeText: Boolean = true,
     ): Effects {
         val effects = mutableListOf<Effect>()
         val overlays = mutableListOf<TextureOverlay>()
-        overlays += CompositionOverlays.textOverlays(project)
+        if (includeText) {
+            overlays += CompositionOverlays.textOverlays(project)
+        }
         if (showWatermark) {
             overlays += CompositionOverlays.watermarkOverlay(
                 width = project.canvas.width,

@@ -7,6 +7,7 @@ import android.net.Uri
 import android.view.Surface
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.media3.common.Player
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -33,6 +34,7 @@ import ir.amiraligrr.motionx.core.storage.ProjectFiles
 import ir.amiraligrr.motionx.engine.effects.EffectCatalog
 import ir.amiraligrr.motionx.engine.video.CompositionFactory
 import ir.amiraligrr.motionx.engine.video.DeviceCapabilities
+import ir.amiraligrr.motionx.engine.video.TimelineThumbnailLoader
 import ir.amiraligrr.motionx.engine.video.ExportSummary
 import ir.amiraligrr.motionx.engine.video.VideoExporter
 import ir.amiraligrr.motionx.engine.video.VideoPreviewController
@@ -75,6 +77,7 @@ data class VideoEditorUiState(
     val export: ExportUiState = ExportUiState.Idle,
     val codecSupport: DeviceCapabilities.CodecSupport? = null,
     val importing: Boolean = false,
+    val timelineFrames: Map<String, List<androidx.compose.ui.graphics.ImageBitmap>> = emptyMap(),
 )
 
 @HiltViewModel
@@ -96,6 +99,7 @@ class VideoEditorViewModel @Inject constructor(
     private var history: EditHistory<MotionXProject>? = null
     private var preview: VideoPreviewController? = null
     private val exporter = VideoExporter(appContext)
+    private val thumbnailLoader = TimelineThumbnailLoader(appContext)
     private var saveJob: Job? = null
     private var previewJob: Job? = null
     private var exportJob: Job? = null
@@ -130,7 +134,7 @@ class VideoEditorViewModel @Inject constructor(
         }
         viewModelScope.launch {
             while (true) {
-                delay(220)
+                delay(120)
                 val controller = preview ?: continue
                 if (_state.value.isPlaying) {
                     _state.update {
@@ -166,6 +170,7 @@ class VideoEditorViewModel @Inject constructor(
                 )
             }
             initPreview(project)
+            loadTimelineFrames(project)
         }
     }
 
@@ -175,7 +180,7 @@ class VideoEditorViewModel @Inject constructor(
         }
         viewModelScope.launch {
             val composition = withContext(io) {
-                CompositionFactory.build(appContext, project, includeWatermark = !premium)
+                CompositionFactory.build(appContext, project, includeWatermark = !premium, includeText = false)
             }
             preview?.setComposition(composition)
         }
@@ -201,6 +206,11 @@ class VideoEditorViewModel @Inject constructor(
 
     fun selectClip(clipId: String?) {
         _state.update { it.copy(selectedClipId = clipId) }
+        val project = _state.value.project ?: return
+        val clip = clipId?.let { TimelineEngine.findClip(project, it)?.second } ?: return
+        if (clip.text != null && _state.value.positionMs !in clip.startMs..clip.endMs) {
+            seekTo(clip.startMs)
+        }
     }
 
     fun currentProject(): MotionXProject? = _state.value.project
@@ -263,13 +273,13 @@ class VideoEditorViewModel @Inject constructor(
         val project = _state.value.project ?: return
         updateProject(
             TimelineEngine.addTextClip(project, spec, startMs = _state.value.positionMs, durationMs = 3_000L),
-            rebuild = true,
+            rebuild = false,
         )
     }
 
     fun updateText(clipId: String, spec: TextSpec) {
         val project = _state.value.project ?: return
-        updateProject(TimelineEngine.updateText(project, clipId, spec), rebuild = true)
+        updateProject(TimelineEngine.updateText(project, clipId, spec), rebuild = false)
     }
 
     fun splitAtPlayhead() {
@@ -403,6 +413,11 @@ class VideoEditorViewModel @Inject constructor(
         updateProject(TimelineEngine.updateClip(project, clip.copy(effects = others + updated)), rebuild = true)
     }
 
+    fun updateProjectSettings(title: String, canvas: ir.amiraligrr.motionx.core.model.CanvasSpec) {
+        val project = _state.value.project ?: return
+        updateProject(project.copy(title = title.trim().ifBlank { project.title }, canvas = canvas), rebuild = true)
+    }
+
     fun setTrackHidden(trackId: String, hidden: Boolean) {
         val project = _state.value.project ?: return
         updateProject(TimelineEngine.setTrackHidden(project, trackId, hidden), rebuild = true)
@@ -441,8 +456,36 @@ class VideoEditorViewModel @Inject constructor(
     }
 
     private fun afterEdit(project: MotionXProject, rebuild: Boolean) {
+        loadTimelineFrames(project)
         scheduleSave()
         if (rebuild) refreshPreview()
+    }
+
+    private fun loadTimelineFrames(project: MotionXProject) {
+        val current = _state.value.timelineFrames
+        val missing = TimelineEngine.videoClips(project).filter { clip ->
+            clip.id !in current && project.assets.any { it.id == clip.assetId }
+        }
+        if (missing.isEmpty()) return
+        viewModelScope.launch {
+            val loaded = withContext(io) {
+                missing.mapNotNull { clip ->
+                    val asset = project.assets.firstOrNull { it.id == clip.assetId } ?: return@mapNotNull null
+                    val frames = thumbnailLoader.load(
+                        uri = asset.uri,
+                        trimStartMs = clip.trimStartMs,
+                        trimEndMs = clip.trimEndMs,
+                        isImage = asset.kind == ir.amiraligrr.motionx.core.model.AssetKind.IMAGE,
+                        heightPx = 64,
+                        count = 3,
+                    )
+                    if (frames.isEmpty()) null else clip.id to frames.map { it.asImageBitmap() }
+                }.toMap()
+            }
+            if (loaded.isNotEmpty()) {
+                _state.update { it.copy(timelineFrames = it.timelineFrames + loaded) }
+            }
+        }
     }
 
     private fun scheduleSave() {
@@ -478,7 +521,7 @@ class VideoEditorViewModel @Inject constructor(
             val position = preview?.currentPositionMs() ?: 0L
             val controller = preview ?: return@launch
             val composition = withContext(io) {
-                CompositionFactory.build(appContext, project, includeWatermark = !premium)
+                CompositionFactory.build(appContext, project, includeWatermark = !premium, includeText = false)
             }
             controller.setComposition(composition)
             if (wasPlaying) controller.play()

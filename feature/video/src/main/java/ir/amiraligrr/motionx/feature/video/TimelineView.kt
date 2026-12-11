@@ -32,6 +32,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,16 +41,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ir.amiraligrr.motionx.core.common.Format
@@ -65,6 +72,7 @@ fun EditorTimeline(
     positionMs: Long,
     zoom: Float,
     trackNames: Map<TrackType, String>,
+    clipFrames: Map<String, List<ImageBitmap>> = emptyMap(),
     onZoomChange: (Float) -> Unit,
     onSeek: (Long) -> Unit,
     onSelectClip: (String?) -> Unit,
@@ -79,7 +87,9 @@ fun EditorTimeline(
     val pxPerMs = 0.055f * zoom
     val trackHeight = 48.dp
     val rulerHeight = 22.dp
-    val width = (totalMs * pxPerMs + 120f).toInt().dp
+    // Canvas coordinates are physical pixels; convert the timeline length to dp so
+    // the scroll viewport points at the real start of the content in both LTR and RTL.
+    val width = (totalMs * pxPerMs / density.density).dp + 120.dp
     val height = rulerHeight + trackHeight * tracks.size
     val scroll = rememberScrollState()
     var draggingClipId by remember { mutableStateOf<String?>(null) }
@@ -99,14 +109,9 @@ fun EditorTimeline(
             textSize = with(density) { 9.sp.toPx() }
         }
     }
-    val clipTextColor = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
-        android.graphics.Color.WHITE
-    } else {
-        android.graphics.Color.rgb(20, 22, 28)
-    }
-    val clipPaint = remember(density, clipTextColor) {
+    val clipPaint = remember(density) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = clipTextColor
+            color = android.graphics.Color.WHITE
             textSize = with(density) { 10.sp.toPx() }
             isFakeBoldText = true
         }
@@ -165,6 +170,9 @@ fun EditorTimeline(
                     )
                 }
             }
+            // Time always flows left-to-right inside the timeline, even in RTL UI, so
+            // the initial scroll position is the project start and clips are visible.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -273,11 +281,57 @@ fun EditorTimeline(
                                 else -> textColor
                             }
                             val selected = clip.id == selectedClipId
+                            val clipTop = laneY + 5.dp.toPx()
+                            val clipHeight = trackHeight.toPx() - 10.dp.toPx()
                             drawRoundRect(
                                 color = clipColor.copy(alpha = if (track.hidden) 0.2f else 0.7f),
-                                topLeft = Offset(x + 1f, laneY + 5.dp.toPx()),
-                                size = Size(w - 2f, trackHeight.toPx() - 10.dp.toPx()),
+                                topLeft = Offset(x + 1f, clipTop),
+                                size = Size(w - 2f, clipHeight),
                                 cornerRadius = CornerRadius(6.dp.toPx()),
+                            )
+                            val frames = clipFrames[clip.id]
+                            if (!track.hidden && !frames.isNullOrEmpty() && w > 10f && clipHeight > 4f) {
+                                val srcWidth = w - 2f
+                                val sliceWidth = srcWidth / frames.size
+                                val rounded = Path().apply {
+                                    addRoundRect(
+                                        RoundRect(
+                                            left = x + 1f,
+                                            top = clipTop,
+                                            right = x + 1f + srcWidth,
+                                            bottom = clipTop + clipHeight,
+                                            topLeftCornerRadius = CornerRadius(6.dp.toPx()),
+                                            topRightCornerRadius = CornerRadius(6.dp.toPx()),
+                                            bottomRightCornerRadius = CornerRadius(6.dp.toPx()),
+                                            bottomLeftCornerRadius = CornerRadius(6.dp.toPx()),
+                                        )
+                                    )
+                                }
+                                drawContext.canvas.save()
+                                drawContext.canvas.clipPath(rounded)
+                                frames.forEachIndexed { index, frame ->
+                                    drawImage(
+                                        image = frame,
+                                        srcOffset = IntOffset.Zero,
+                                        srcSize = IntSize(frame.width, frame.height),
+                                        dstOffset = IntOffset((x + 1f + index * sliceWidth).toInt(), clipTop.toInt()),
+                                        dstSize = IntSize(sliceWidth.toInt().coerceAtLeast(1), clipHeight.toInt().coerceAtLeast(1)),
+                                    )
+                                }
+                                drawRect(
+                                    color = Color.Black.copy(alpha = 0.22f),
+                                    topLeft = Offset(x + 1f, clipTop),
+                                    size = Size(srcWidth, clipHeight),
+                                )
+                                drawContext.canvas.restore()
+                            }
+                            // Readable label plate, independent of the thumbnail brightness.
+                            val plateHeight = minOf(16.dp.toPx(), clipHeight)
+                            drawRoundRect(
+                                color = Color.Black.copy(alpha = 0.46f),
+                                topLeft = Offset(x + 1f, clipTop + clipHeight - plateHeight),
+                                size = Size(w - 2f, plateHeight),
+                                cornerRadius = CornerRadius(0f),
                             )
                             if (selected) {
                                 drawRoundRect(
@@ -321,6 +375,7 @@ fun EditorTimeline(
                         center = Offset(playheadX, 2.dp.toPx()),
                     )
                 }
+            }
             }
         }
     }

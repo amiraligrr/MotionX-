@@ -125,4 +125,9 @@
     <string name="effects_roadmap">ترنزیشن‌ها، سه‌بعدی و روتو براش برای نسخه بعدی موتور برنامه‌ریزی شده‌اند.</string>
     <string name="effects_keyframe_help">کی‌فریم‌ها در زمان کلیپ ارزیابی می‌شوند. کی‌فریم بگذار، پلی‌هد را جابه‌جا کن و مقدار را تغییر بده.</string>
     <string name="share_video_title">اشتراک‌گذاری ویدیوی MotionX</string>
+    <string name="video_project_settings">تنظیمات پروژه</string>
+    <string name="video_canvas_warning">تغییر بوم یا نرخ فریم، ترکیب خروجی را تغییر می‌دهد. رسانه با برش، متناسب می‌شود.</string>
+    <string name="project_name">نام پروژه</string>
+    <string name="aspect_ratio">نسبت تصویر</string>
+    <string name="frame_rate">نرخ فریم</string>
 </resources>

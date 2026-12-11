@@ -37,6 +37,7 @@ object CompositionFactory {
         project: MotionXProject,
         includeWatermark: Boolean,
         target: ExportTarget? = null,
+        includeText: Boolean = true,
     ): Composition {
         val assets = project.assets.associateBy { it.id }
         val mainTrack = project.tracks.firstOrNull { it.type == TrackType.VIDEO }
@@ -83,6 +84,7 @@ object CompositionFactory {
             project = project,
             showWatermark = includeWatermark,
             watermarkCorner = project.watermark,
+            includeText = includeText,
         )
         compositionEffects += global.videoEffects
         if (target != null) {

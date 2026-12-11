@@ -70,6 +70,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -512,7 +513,7 @@ private fun ProjectListCard(
                 )
                 Text(
                     projectMeta(project),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Ltr),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
@@ -580,9 +581,9 @@ private fun ProjectGridCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        if (project.type == ProjectType.PHOTO) "${project.canvasWidth} × ${project.canvasHeight}"
+                        if (project.type == ProjectType.PHOTO) "${project.canvasWidth}×${project.canvasHeight}"
                         else "${project.canvasWidth}×${project.canvasHeight} · ${project.fps}fps",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Ltr),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                     )
@@ -727,17 +728,10 @@ private fun ProjectLibraryEmpty(onNewVideo: () -> Unit, onNewPhoto: () -> Unit) 
 
 @Composable
 private fun projectMeta(project: ProjectSummary): String {
-    val type = stringResource(
-        when (project.type) {
-            ProjectType.VIDEO -> R.string.projects_video
-            ProjectType.PHOTO -> R.string.projects_photo
-            ProjectType.DESIGN -> R.string.projects_design
-        }
-    )
     return if (project.type == ProjectType.PHOTO) {
-        "$type · ${project.canvasWidth}×${project.canvasHeight}"
+        "${project.canvasWidth}×${project.canvasHeight}"
     } else {
-        "$type · ${project.canvasWidth}×${project.canvasHeight} · ${project.fps}fps · ${Format.duration(project.durationMs)}"
+        "${project.canvasWidth}×${project.canvasHeight} · ${project.fps}fps · ${Format.duration(project.durationMs)}"
     }
 }
 

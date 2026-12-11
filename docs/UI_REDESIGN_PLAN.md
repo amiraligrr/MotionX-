@@ -107,8 +107,12 @@ Design principles:
 - Real imported-media thumbnails.
 - Minimal editor top bar, frame-step preview controls, five-action dock with an
   Add-content sheet and a separate layer-actions sheet.
-- Three always-visible timeline lanes with localized labels, hoisted drawing paints
-  and a compact zoom control.
+- Three always-visible timeline lanes with localized labels, hoisted drawing paints,
+  real clip filmstrip thumbnails and a compact zoom control (time flows LTR inside the
+  scroll area so RTL layouts still start at the project head).
+- Direct-manipulation text on the preview: tap to select, drag to move, pinch or drag
+  the corner handle to resize, with the same TextSpec burned into export.
+- Project settings sheet for name, canvas aspect and frame rate.
 - Compact custom bottom navigation and page fades; FlowRow settings chips.
 - Composition building moved off the main thread for smoother edits.
 

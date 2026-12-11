@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -495,7 +496,7 @@ private fun ContinueCard(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     projectMeta(project),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Ltr),
                     color = Color.White.copy(alpha = 0.72f),
                 )
             }
@@ -586,7 +587,7 @@ private fun ProjectRow(
                 Spacer(Modifier.height(1.dp))
                 Text(
                     projectMeta(project),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Ltr),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
@@ -736,8 +737,8 @@ private fun iconFor(type: ProjectType) = when (type) {
 @Composable
 private fun projectMeta(project: ProjectSummary): String {
     return if (project.type == ProjectType.PHOTO) {
-        "${project.canvasWidth} × ${project.canvasHeight}"
+        "${project.canvasWidth}×${project.canvasHeight}"
     } else {
-        "${project.canvasWidth} × ${project.canvasHeight} · ${project.fps} FPS · ${Format.duration(project.durationMs)}"
+        "${project.canvasWidth}×${project.canvasHeight} · ${project.fps} FPS · ${Format.duration(project.durationMs)}"
     }
 }
