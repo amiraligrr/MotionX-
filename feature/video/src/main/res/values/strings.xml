@@ -110,4 +110,14 @@
     <string name="premium_required">Premium required</string>
     <string name="premium_open">Open Premium</string>
     <string name="retry">Retry</string>
+    <string name="video_tool_add">Add</string>
+    <string name="video_tool_more">More</string>
+    <string name="video_add_title">Add to timeline</string>
+    <string name="video_add_subtitle">Create a real editable layer</string>
+    <string name="video_add_media_desc">Video, photo or multiple files</string>
+    <string name="video_add_text_desc">Titles, captions, paragraph</string>
+    <string name="video_add_audio_desc">Music, effects or voice</string>
+    <string name="video_add_effects_desc">Glow, light, texture, warp</string>
+    <string name="video_more_title">Layer actions</string>
+    <string name="video_more_subtitle">Everything applies to the selected clip</string>
 </resources>

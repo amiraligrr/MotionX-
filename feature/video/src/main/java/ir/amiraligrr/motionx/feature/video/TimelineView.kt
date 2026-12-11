@@ -1,7 +1,6 @@
 package ir.amiraligrr.motionx.feature.video
 
 import android.graphics.Paint
-import android.text.TextUtils
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -20,8 +19,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Visibility
@@ -46,16 +47,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ir.amiraligrr.motionx.core.common.Format
 import ir.amiraligrr.motionx.core.model.MotionXProject
-import ir.amiraligrr.motionx.core.model.TimelineClip
 import ir.amiraligrr.motionx.core.model.Track
 import ir.amiraligrr.motionx.core.model.TrackType
 import kotlin.math.max
-import kotlin.math.min
 
 @Composable
 fun EditorTimeline(
@@ -63,6 +63,7 @@ fun EditorTimeline(
     selectedClipId: String?,
     positionMs: Long,
     zoom: Float,
+    trackNames: Map<TrackType, String>,
     onZoomChange: (Float) -> Unit,
     onSeek: (Long) -> Unit,
     onSelectClip: (String?) -> Unit,
@@ -72,11 +73,11 @@ fun EditorTimeline(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    val tracks = remember(project) { buildTrackList(project) }
+    val tracks = remember(project.tracks) { buildTrackList(project) }
     val totalMs = max(10_000L, project.tracks.flatMap { it.clips }.maxOfOrNull { it.endMs } ?: 0L)
     val pxPerMs = 0.055f * zoom
-    val trackHeight = 46.dp
-    val rulerHeight = 20.dp
+    val trackHeight = 48.dp
+    val rulerHeight = 22.dp
     val width = (totalMs * pxPerMs + 120f).toInt().dp
     val height = rulerHeight + trackHeight * tracks.size
     val scroll = rememberScrollState()
@@ -86,53 +87,72 @@ fun EditorTimeline(
     val videoColor = MaterialTheme.colorScheme.primary
     val audioColor = MaterialTheme.colorScheme.secondary
     val textColor = MaterialTheme.colorScheme.tertiary
-    val surfaceColor = MaterialTheme.colorScheme.surface
-    val laneColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f)
+    val laneColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)
     val playheadColor = MaterialTheme.colorScheme.onSurface
     val rulerColor = MaterialTheme.colorScheme.onSurfaceVariant
     val selectedColor = MaterialTheme.colorScheme.onSurface
+
+    val rulerPaint = remember(rulerColor, density) {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = rulerColor.copy(alpha = 0.8f).toArgb()
+            textSize = with(density) { 9.sp.toPx() }
+        }
+    }
+    val clipPaint = remember(density) {
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE
+            textSize = with(density) { 10.sp.toPx() }
+            isFakeBoldText = true
+        }
+    }
 
     Column(modifier = modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 4.dp),
+                .padding(horizontal = 14.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                "TIMELINE",
+                stringResource(R.string.video_timeline),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = 1.2.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.1.sp,
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "−",
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp)
-                        .size(20.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                androidx.compose.material3.Slider(
-                    value = zoom,
-                    onValueChange = onZoomChange,
-                    valueRange = 0.5f..6f,
-                    modifier = Modifier.width(120.dp).height(28.dp),
-                )
-                Text(
-                    "+",
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Spacer(Modifier.weight(1f))
+            Text(
+                Format.timecode(positionMs, project.canvas.fps),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.width(10.dp))
+            IconButton(
+                onClick = { onZoomChange((zoom - 0.25f).coerceAtLeast(0.5f)) },
+                modifier = Modifier.size(26.dp),
+            ) {
+                Icon(Icons.Rounded.Remove, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(
+                "${(zoom * 100).toInt()}%",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.width(34.dp),
+            )
+            IconButton(
+                onClick = { onZoomChange((zoom + 0.25f).coerceAtMost(6f)) },
+                modifier = Modifier.size(26.dp),
+            ) {
+                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Row(modifier = Modifier.fillMaxWidth().height(height)) {
-            Column(modifier = Modifier.width(68.dp).fillMaxHeight()) {
+            Column(modifier = Modifier.width(76.dp).fillMaxHeight()) {
                 Spacer(Modifier.height(rulerHeight))
                 tracks.forEach { track ->
                     TrackHeader(
                         track = track,
+                        label = trackNames[track.type] ?: trackName(track),
                         modifier = Modifier.height(trackHeight),
                         onToggleHidden = onToggleHidden,
                         onToggleMuted = onToggleMuted,
@@ -144,7 +164,7 @@ fun EditorTimeline(
                     .weight(1f)
                     .fillMaxHeight()
                     .horizontalScroll(scroll)
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.35f)),
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.3f)),
             ) {
                 Canvas(
                     modifier = Modifier
@@ -193,7 +213,6 @@ fun EditorTimeline(
                             )
                         },
                 ) {
-                    val rulerTop = 0f
                     val laneTop = rulerHeight.toPx()
                     tracks.forEachIndexed { index, _ ->
                         if (index % 2 == 0) {
@@ -203,13 +222,14 @@ fun EditorTimeline(
                                 size = Size(size.width, trackHeight.toPx()),
                             )
                         }
+                        drawLine(
+                            color = rulerColor.copy(alpha = 0.10f),
+                            start = Offset(0f, laneTop + index * trackHeight.toPx()),
+                            end = Offset(size.width, laneTop + index * trackHeight.toPx()),
+                            strokeWidth = 1f,
+                        )
                     }
 
-                    // Ruler ticks and labels.
-                    val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        color = rulerColor.copy(alpha = 0.75f).toArgb()
-                        textSize = 9.sp.toPx()
-                    }
                     val tickMs = when {
                         zoom >= 3.5f -> 500L
                         zoom >= 1.5f -> 1_000L
@@ -220,7 +240,7 @@ fun EditorTimeline(
                     while (tick <= totalMs) {
                         val x = tick * pxPerMs
                         drawLine(
-                            color = rulerColor.copy(alpha = 0.28f),
+                            color = rulerColor.copy(alpha = 0.24f),
                             start = Offset(x, 0f),
                             end = Offset(x, size.height),
                             strokeWidth = 1f,
@@ -229,12 +249,11 @@ fun EditorTimeline(
                             Format.duration(tick),
                             x + 4f,
                             13.sp.toPx(),
-                            labelPaint,
+                            rulerPaint,
                         )
                         tick += tickMs
                     }
 
-                    // Clips.
                     tracks.forEachIndexed { trackIndex, track ->
                         val laneY = laneTop + trackIndex * trackHeight.toPx()
                         track.clips.forEach { clip ->
@@ -249,40 +268,32 @@ fun EditorTimeline(
                             }
                             val selected = clip.id == selectedClipId
                             drawRoundRect(
-                                color = clipColor.copy(alpha = if (track.hidden) 0.22f else 0.72f),
+                                color = clipColor.copy(alpha = if (track.hidden) 0.2f else 0.7f),
                                 topLeft = Offset(x + 1f, laneY + 5.dp.toPx()),
                                 size = Size(w - 2f, trackHeight.toPx() - 10.dp.toPx()),
-                                cornerRadius = CornerRadius(7.dp.toPx()),
+                                cornerRadius = CornerRadius(6.dp.toPx()),
                             )
                             if (selected) {
                                 drawRoundRect(
                                     color = selectedColor,
                                     topLeft = Offset(x + 1f, laneY + 5.dp.toPx()),
                                     size = Size(w - 2f, trackHeight.toPx() - 10.dp.toPx()),
-                                    cornerRadius = CornerRadius(7.dp.toPx()),
-                                    style = Stroke(width = 2.dp.toPx()),
+                                    cornerRadius = CornerRadius(6.dp.toPx()),
+                                    style = Stroke(width = 1.5.dp.toPx()),
                                 )
                             }
-                            // Effect indicator.
                             if (clip.effects.isNotEmpty()) {
                                 drawCircle(
-                                    color = Color.White.copy(alpha = 0.9f),
-                                    radius = 3.dp.toPx(),
-                                    center = Offset(x + w - 8.dp.toPx(), laneY + 12.dp.toPx()),
+                                    color = Color.White.copy(alpha = 0.85f),
+                                    radius = 2.5.dp.toPx(),
+                                    center = Offset(x + w - 7.dp.toPx(), laneY + 11.dp.toPx()),
                                 )
                             }
-                            val clipPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                                color = android.graphics.Color.WHITE
-                                textSize = 10.sp.toPx()
-                                isFakeBoldText = true
-                            }
-                            val label = clip.text?.text?.take(40)
-                                ?: clip.label.take(40)
-                                .ifBlank { trackName(track) }
+                            val label = (clip.text?.text ?: clip.label).take(28).ifBlank { trackNames[track.type] ?: "" }
                             drawContext.canvas.save()
-                            drawContext.canvas.clipRect(x + 5.dp.toPx(), laneY, x + w, laneY + trackHeight.toPx())
+                            drawContext.canvas.clipRect(x + 4.dp.toPx(), laneY, x + w, laneY + trackHeight.toPx())
                             drawContext.canvas.nativeCanvas.drawText(
-                                TextUtils.ellipsize(label, android.text.TextPaint(clipPaint), w - 12.dp.toPx(), TextUtils.TruncateAt.END).toString(),
+                                label,
                                 x + 8.dp.toPx(),
                                 laneY + trackHeight.toPx() / 2 + 3.sp.toPx(),
                                 clipPaint,
@@ -291,17 +302,16 @@ fun EditorTimeline(
                         }
                     }
 
-                    // Playhead.
                     val playheadX = (positionMs.coerceIn(0L, totalMs)) * pxPerMs
                     drawLine(
                         color = playheadColor,
                         start = Offset(playheadX, 0f),
                         end = Offset(playheadX, size.height),
-                        strokeWidth = 1.6.dp.toPx(),
+                        strokeWidth = 1.4.dp.toPx(),
                     )
                     drawCircle(
                         color = playheadColor,
-                        radius = 4.dp.toPx(),
+                        radius = 3.5.dp.toPx(),
                         center = Offset(playheadX, 2.dp.toPx()),
                     )
                 }
@@ -313,6 +323,7 @@ fun EditorTimeline(
 @Composable
 private fun TrackHeader(
     track: Track,
+    label: String,
     modifier: Modifier = Modifier,
     onToggleHidden: (String, Boolean) -> Unit,
     onToggleMuted: (String, Boolean) -> Unit,
@@ -320,12 +331,12 @@ private fun TrackHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 2.dp),
+            .padding(horizontal = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                trackName(track),
+                label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -336,7 +347,7 @@ private fun TrackHeader(
                         Icon(
                             if (track.muted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
                             contentDescription = null,
-                            modifier = Modifier.size(13.dp),
+                            modifier = Modifier.size(12.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -345,7 +356,7 @@ private fun TrackHeader(
                         Icon(
                             if (track.hidden) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                             contentDescription = null,
-                            modifier = Modifier.size(13.dp),
+                            modifier = Modifier.size(12.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -353,8 +364,8 @@ private fun TrackHeader(
                 Icon(
                     if (track.locked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
                     contentDescription = null,
-                    modifier = Modifier.size(11.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (track.locked) 0.9f else 0.3f),
+                    modifier = Modifier.size(10.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (track.locked) 0.9f else 0.25f),
                 )
             }
         }
@@ -363,7 +374,7 @@ private fun TrackHeader(
 
 private fun buildTrackList(project: MotionXProject): List<Track> {
     val order = listOf(TrackType.VIDEO, TrackType.AUDIO, TrackType.TEXT)
-    return order.mapNotNull { type -> project.tracks.firstOrNull { it.type == type && it.clips.isNotEmpty() } }
+    return order.mapNotNull { type -> project.tracks.firstOrNull { it.type == type } }
 }
 
 private fun trackName(track: Track): String = when (track.type) {

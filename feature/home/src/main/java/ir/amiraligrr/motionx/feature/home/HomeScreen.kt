@@ -5,51 +5,59 @@ import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.DashboardCustomize
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.VideoCall
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,32 +67,21 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import ir.amiraligrr.motionx.core.common.Format
-import ir.amiraligrr.motionx.core.designsystem.components.ActionTile
-import ir.amiraligrr.motionx.core.designsystem.components.EmptyState
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXAttribution
-import ir.amiraligrr.motionx.core.designsystem.components.MotionXChip
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXLogo
+import ir.amiraligrr.motionx.core.designsystem.components.NewProjectSheetContent
 import ir.amiraligrr.motionx.core.designsystem.components.PremiumBadge
-import ir.amiraligrr.motionx.core.designsystem.components.SectionHeader
-import ir.amiraligrr.motionx.core.designsystem.theme.MotionXAccentGradient
+import ir.amiraligrr.motionx.core.model.AspectPreset
+import ir.amiraligrr.motionx.core.model.CanvasSpec
 import ir.amiraligrr.motionx.core.model.ProjectSummary
 import ir.amiraligrr.motionx.core.model.ProjectType
-import ir.amiraligrr.motionx.core.designsystem.R as DsR
 
-data class HomeTemplate(
-    val id: String,
-    val nameRes: Int,
-    val ratio: Float,
-    val colors: List<Color>,
+private data class PendingVideo(
+    val title: String,
+    val canvas: CanvasSpec,
 )
 
-private val builtInTemplates = listOf(
-    HomeTemplate("ig_post", R.string.home_template_post, 1f, listOf(Color(0xFF8B5CF6), Color(0xFF22D3EE))),
-    HomeTemplate("story", R.string.home_template_story, 9f / 16f, listOf(Color(0xFFFFB547), Color(0xFFFF6B6B))),
-    HomeTemplate("yt_thumb", R.string.home_template_thumb, 16f / 9f, listOf(Color(0xFF22D3EE), Color(0xFF34D399))),
-    HomeTemplate("poster", R.string.home_template_poster, 4f / 5f, listOf(Color(0xFFF472B6), Color(0xFF8B5CF6))),
-)
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeRoute(
     onOpenProject: (String, ProjectType) -> Unit,
@@ -98,13 +95,23 @@ fun HomeRoute(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showNewProject by rememberSaveable { mutableStateOf(false) }
+    var pendingVideo by remember { mutableStateOf<PendingVideo?>(null) }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val defaultName = remember { "MotionX " + java.text.SimpleDateFormat("MMM d", java.util.Locale.getDefault()).format(java.util.Date()) }
 
     val videoPicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickMultipleVisualMedia(10),
+        contract = ActivityResultContracts.PickMultipleVisualMedia(12),
     ) { uris ->
         if (uris.isNotEmpty()) {
-            viewModel.createVideoProject(uris) { projectId -> onOpenEditor(projectId) }
+            val config = pendingVideo
+            viewModel.createVideoProject(
+                uris = uris,
+                title = config?.title,
+                canvas = config?.canvas,
+            ) { projectId -> onOpenEditor(projectId) }
         }
+        pendingVideo = null
     }
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -116,21 +123,37 @@ fun HomeRoute(
 
     HomeScreen(
         state = state,
-        onCreateVideo = {
-            videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
-        },
-        onCreatePhoto = {
-            photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-        },
+        onCreateVideo = { showNewProject = true },
+        onCreatePhoto = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         onOpenProject = onOpenProject,
         onOpenAi = onOpenAi,
-        onOpenDesign = onOpenDesign?.let { callback -> { callback(null) } },
-        onOpenTemplate = onOpenDesign,
         onOpenPremium = onOpenPremium,
         onOpenSettings = onOpenSettings,
         onOpenProjects = onOpenProjects,
         onDismissError = viewModel::clearError,
     )
+
+    if (showNewProject) {
+        ModalBottomSheet(
+            onDismissRequest = { showNewProject = false },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surface,
+            dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle() },
+        ) {
+            NewProjectSheetContent(
+                title = stringResource(R.string.home_new_video_project),
+                initialName = defaultName,
+                onDismiss = { showNewProject = false },
+                onConfirm = { name, aspect, fps ->
+                    pendingVideo = PendingVideo(name, aspect.canvas.copy(fps = fps))
+                    showNewProject = false
+                    videoPicker.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
+                    )
+                },
+            )
+        }
+    }
 }
 
 @Composable
@@ -140,8 +163,6 @@ fun HomeScreen(
     onCreatePhoto: () -> Unit,
     onOpenProject: (String, ProjectType) -> Unit,
     onOpenAi: (() -> Unit)?,
-    onOpenDesign: (() -> Unit)?,
-    onOpenTemplate: ((String) -> Unit)?,
     onOpenPremium: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenProjects: () -> Unit,
@@ -149,16 +170,14 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val accent = MaterialTheme.colorScheme.primary
-    val cyan = MaterialTheme.colorScheme.secondary
-    val amber = MaterialTheme.colorScheme.tertiary
-
     Box(
         modifier = modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .background(
                 Brush.radialGradient(
-                    colors = listOf(accent.copy(alpha = 0.10f), Color.Transparent),
-                    radius = 1200f,
+                    colors = listOf(accent.copy(alpha = 0.08f), Color.Transparent),
+                    radius = 900f,
                 )
             ),
     ) {
@@ -167,183 +186,104 @@ fun HomeScreen(
             contentPadding = PaddingValues(bottom = 28.dp),
         ) {
             item {
-                HomeTopBar(
+                HomeHeader(
                     isPremium = state.isPremium,
+                    onSearch = onOpenProjects,
                     onOpenSettings = onOpenSettings,
                     onOpenPremium = onOpenPremium,
                 )
             }
             if (state.error != null) {
                 item {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .padding(bottom = 10.dp),
-                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f),
-                        shape = MaterialTheme.shapes.medium,
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                stringResource(R.string.home_import_failed),
-                                modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                            Text(
-                                stringResource(DsR.string.close),
-                                modifier = Modifier.clickable { onDismissError() }.padding(start = 10.dp),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
+                    ErrorStrip(onDismiss = onDismissError)
                 }
             }
             item {
-                HeroPanel(
+                CreationPanel(
                     isCreating = state.creatingProject,
+                    onCreateVideo = onCreateVideo,
+                    onCreatePhoto = onCreatePhoto,
+                    onOpenAi = onOpenAi,
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
             }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    ActionTile(
-                        title = stringResource(R.string.home_new_video),
-                        subtitle = stringResource(R.string.home_new_video_sub),
-                        icon = Icons.Rounded.VideoCall,
-                        accent = accent,
-                        modifier = Modifier.weight(1f),
-                        onClick = onCreateVideo,
-                    )
-                    ActionTile(
-                        title = stringResource(R.string.home_new_photo),
-                        subtitle = stringResource(R.string.home_new_photo_sub),
-                        icon = Icons.Rounded.PhotoCamera,
-                        accent = cyan,
-                        modifier = Modifier.weight(1f),
-                        onClick = onCreatePhoto,
-                    )
-                }
-            }
-            if (onOpenAi != null || onOpenDesign != null) {
+
+            if (state.recentProjects.isNotEmpty()) {
                 item {
+                    Spacer(Modifier.height(22.dp))
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp)
-                            .padding(bottom = 22.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            .padding(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (onOpenAi != null) {
-                            ActionTile(
-                                title = stringResource(R.string.home_ai),
-                                subtitle = stringResource(R.string.home_ai_sub),
-                                icon = Icons.Rounded.AutoAwesome,
-                                accent = amber,
-                                modifier = Modifier.weight(1f),
-                                onClick = onOpenAi,
-                            )
-                        } else {
-                            Spacer(Modifier.weight(1f))
-                        }
-                        if (onOpenDesign != null) {
-                            ActionTile(
-                                title = stringResource(R.string.home_design),
-                                subtitle = stringResource(R.string.home_design_sub),
-                                icon = Icons.Rounded.DashboardCustomize,
-                                accent = Color(0xFF34D399),
-                                modifier = Modifier.weight(1f),
-                                onClick = onOpenDesign,
-                            )
-                        } else {
-                            Spacer(Modifier.weight(1f))
-                        }
+                        Text(
+                            stringResource(R.string.home_continue),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            stringResource(R.string.home_see_all),
+                            modifier = Modifier.clickable(onClick = onOpenProjects),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                     }
                 }
-            }
-
-            item {
-                SectionHeader(
-                    title = stringResource(R.string.home_recent),
-                    actionLabel = stringResource(R.string.home_see_all),
-                    onAction = onOpenProjects,
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                )
-            }
-            if (state.recentProjects.isEmpty()) {
                 item {
-                    EmptyState(
-                        title = stringResource(R.string.home_no_projects_title),
-                        message = stringResource(R.string.home_no_projects_message),
-                        icon = Icons.Rounded.FolderOpen,
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                        action = {
-                            MotionXChip(
-                                text = stringResource(R.string.home_new_video),
-                                leadingIcon = Icons.Rounded.Add,
-                                onClick = onCreateVideo,
-                            )
-                        },
+                    ContinueCard(
+                        project = state.recentProjects.first(),
+                        onClick = { onOpenProject(state.recentProjects.first().id, state.recentProjects.first().type) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
                     )
+                }
+                if (state.recentProjects.size > 1) {
+                    item {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            stringResource(R.string.home_recent),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                        )
+                    }
+                    items(
+                        count = minOf(3, state.recentProjects.size - 1),
+                        key = { index -> state.recentProjects[index + 1].id },
+                    ) { index ->
+                        ProjectRow(
+                            project = state.recentProjects[index + 1],
+                            onClick = {
+                                val project = state.recentProjects[index + 1]
+                                onOpenProject(project.id, project.type)
+                            },
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                        )
+                    }
                 }
             } else {
                 item {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        items(state.recentProjects, key = { it.id }) { project ->
-                            ProjectCard(project = project, onClick = { onOpenProject(project.id, project.type) })
-                        }
-                    }
-                }
-            }
-
-            if (onOpenTemplate != null) {
-                item {
-                    SectionHeader(
-                        title = stringResource(R.string.home_templates),
-                        modifier = Modifier
-                            .padding(horizontal = 20.dp)
-                            .padding(top = 18.dp, bottom = 10.dp),
-                    )
-                }
-                item {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        items(builtInTemplates, key = { it.id }) { template ->
-                            TemplateCard(template = template, onClick = { onOpenTemplate(template.id) })
-                        }
-                    }
+                    Spacer(Modifier.height(22.dp))
+                    EmptyLibrary(onCreateVideo = onCreateVideo, modifier = Modifier.padding(horizontal = 20.dp))
                 }
             }
 
             item {
-                PremiumPanel(
+                Spacer(Modifier.height(22.dp))
+                PremiumStrip(
                     isPremium = state.isPremium,
-                    onOpenPremium = onOpenPremium,
-                    modifier = Modifier
-                        .padding(horizontal = 20.dp)
-                        .padding(top = 22.dp),
+                    onClick = onOpenPremium,
+                    modifier = Modifier.padding(horizontal = 20.dp),
                 )
             }
             item {
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(18.dp))
                 MotionXAttribution(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    fontSize = 11.sp,
                 )
             }
         }
@@ -351,8 +291,9 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeTopBar(
+private fun HomeHeader(
     isPremium: Boolean,
+    onSearch: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenPremium: () -> Unit,
 ) {
@@ -360,21 +301,34 @@ private fun HomeTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
-            .padding(top = 14.dp, bottom = 8.dp),
+            .padding(top = 10.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            MotionXLogo(fontSize = 26.dp.value.sp)
-            Spacer(Modifier.width(8.dp))
-            if (isPremium) PremiumBadge()
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MotionXLogo(fontSize = 25.sp)
+                if (isPremium) {
+                    Spacer(Modifier.width(7.dp))
+                    PremiumBadge()
+                }
+            }
+            MotionXAttribution(fontSize = 10.sp)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onSearch) {
+                Icon(
+                    Icons.Rounded.Search,
+                    contentDescription = stringResource(R.string.home_see_all),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(21.dp),
+                )
+            }
             IconButton(onClick = onOpenPremium) {
                 Icon(
                     Icons.Rounded.Bolt,
                     contentDescription = stringResource(R.string.home_open_premium),
                     tint = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.size(21.dp),
                 )
             }
             IconButton(onClick = onOpenSettings) {
@@ -382,6 +336,7 @@ private fun HomeTopBar(
                     Icons.Rounded.Settings,
                     contentDescription = stringResource(R.string.home_settings),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }
@@ -389,176 +344,317 @@ private fun HomeTopBar(
 }
 
 @Composable
-private fun HeroPanel(
+private fun CreationPanel(
     isCreating: Boolean,
+    onCreateVideo: () -> Unit,
+    onCreatePhoto: () -> Unit,
+    onOpenAi: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant,
-        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
-                            Color.Transparent,
-                        ),
-                        radius = 700f,
-                    )
+        Column(modifier = Modifier.padding(14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(R.string.home_create_label),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                 )
-                .padding(22.dp),
-        ) {
-            Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                if (isCreating) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.5.dp)
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            stringResource(R.string.home_importing),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else {
                     Text(
-                        stringResource(R.string.home_studio_label),
+                        stringResource(R.string.home_create_hint),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.secondary,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = androidx.compose.ui.unit.TextUnit.Unspecified,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (isCreating) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(modifier = Modifier.size(13.dp), strokeWidth = 1.6.dp)
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                stringResource(R.string.home_importing),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    } else {
-                        MotionXChip(text = "V0.1", onClick = null)
+                }
+            }
+            Spacer(Modifier.height(11.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Surface(
+                    onClick = onCreateVideo,
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(Icons.Rounded.VideoCall, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text(stringResource(R.string.home_new_video), style = MaterialTheme.typography.labelLarge)
                     }
                 }
-                Spacer(Modifier.height(22.dp))
-                MotionXLogo(fontSize = 46.dp.value.sp)
-                Spacer(Modifier.height(2.dp))
-                MotionXAttribution()
-                Spacer(Modifier.height(18.dp))
-                Text(
-                    stringResource(R.string.home_headline),
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                QuickAction(
+                    icon = Icons.Rounded.PhotoCamera,
+                    label = stringResource(R.string.home_short_photo),
+                    onClick = onCreatePhoto,
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    stringResource(R.string.home_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth(0.9f),
-                )
+                if (onOpenAi != null) {
+                    QuickAction(
+                        icon = Icons.Rounded.AutoAwesome,
+                        label = stringResource(R.string.home_short_ai),
+                        onClick = onOpenAi,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ProjectCard(project: ProjectSummary, onClick: () -> Unit) {
-    val accent = when (project.type) {
-        ProjectType.VIDEO -> MaterialTheme.colorScheme.primary
-        ProjectType.PHOTO -> MaterialTheme.colorScheme.secondary
-        ProjectType.DESIGN -> MaterialTheme.colorScheme.tertiary
-    }
+private fun QuickAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    onClick: () -> Unit,
+) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.width(212.dp),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
-        Column {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 13.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = label, modifier = Modifier.size(17.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun ContinueCard(
+    project: ProjectSummary,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val accent = projectAccent(project.type)
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 132.dp)
+                .height(148.dp)
+                .background(
+                    Brush.linearGradient(
+                        listOf(accent.copy(alpha = 0.5f), Color(0xFF0D1017)),
+                    )
+                ),
+        ) {
+            if (project.thumbnailPath != null) {
+                AsyncImage(
+                    model = project.thumbnailPath?.let { java.io.File(it) },
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
+                    .fillMaxSize()
                     .background(
-                        Brush.linearGradient(
-                            listOf(accent.copy(alpha = 0.55f), Color(0xFF11141B)),
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f)),
                         )
-                    ),
+                    )
+            )
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(14.dp),
+            ) {
+                Text(
+                    project.title.ifBlank { stringResource(R.string.home_untitled) },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    projectMeta(project),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.72f),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .size(46.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.38f))
+                    .clickable(onClick = onClick),
                 contentAlignment = Alignment.Center,
             ) {
-                if (project.thumbnailPath != null) {
-                    AsyncImage(
-                        model = project.thumbnailPath?.let { java.io.File(it) },
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
-                } else {
-                    Icon(
-                        imageVector = when (project.type) {
-                            ProjectType.VIDEO -> Icons.Rounded.Movie
-                            ProjectType.PHOTO -> Icons.Rounded.PhotoCamera
-                            ProjectType.DESIGN -> Icons.Rounded.DashboardCustomize
-                        },
-                        contentDescription = null,
-                        tint = Color.White.copy(alpha = 0.9f),
-                        modifier = Modifier.size(30.dp),
-                    )
-                }
+                Icon(
+                    Icons.Rounded.PlayArrow,
+                    contentDescription = stringResource(R.string.home_continue),
+                    tint = Color.White,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+            if (project.type == ProjectType.VIDEO && project.durationMs > 0) {
                 Surface(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(7.dp),
+                        .padding(10.dp),
+                    shape = RoundedCornerShape(5.dp),
                     color = Color.Black.copy(alpha = 0.55f),
-                    shape = RoundedCornerShape(6.dp),
                 ) {
                     Text(
-                        text = if (project.type == ProjectType.PHOTO) stringResource(R.string.home_photo_project)
-                        else Format.duration(project.durationMs),
+                        Format.duration(project.durationMs),
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White,
                     )
                 }
             }
-            Column(modifier = Modifier.padding(12.dp)) {
+        }
+    }
+}
+
+@Composable
+private fun ProjectRow(
+    project: ProjectSummary,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val accent = projectAccent(project.type)
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        color = Color.Transparent,
+    ) {
+        Row(
+            modifier = Modifier.padding(vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(94.dp)
+                    .height(53.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.5f), Color(0xFF151821)))),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (project.thumbnailPath != null) {
+                    AsyncImage(
+                        model = project.thumbnailPath?.let { java.io.File(it) },
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    Icon(
+                        imageVector = iconFor(project.type),
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.8f),
+                        modifier = Modifier.size(21.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.width(11.dp))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     project.title.ifBlank { stringResource(R.string.home_untitled) },
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(3.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        stringResource(
-                            when (project.type) {
-                                ProjectType.VIDEO -> R.string.home_video_project
-                                ProjectType.PHOTO -> R.string.home_photo_project
-                                ProjectType.DESIGN -> R.string.home_design_project
-                            }
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = accent,
-                    )
-                    Text(
-                        "·",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        DateUtils.getRelativeTimeSpanString(project.updatedAt).toString(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                Spacer(Modifier.height(1.dp))
+                Text(
+                    projectMeta(project),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+                Text(
+                    DateUtils.getRelativeTimeSpanString(project.updatedAt).toString(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.62f),
+                    maxLines = 1,
+                )
+            }
+            Icon(
+                Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyLibrary(onCreateVideo: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.Movie, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(21.dp))
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(stringResource(R.string.home_no_projects_title), style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(3.dp))
+            Text(
+                stringResource(R.string.home_no_projects_message),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth(0.9f),
+            )
+            Spacer(Modifier.height(12.dp))
+            Surface(
+                onClick = onCreateVideo,
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) {
+                Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text(stringResource(R.string.home_new_video), style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
@@ -566,88 +662,89 @@ private fun ProjectCard(project: ProjectSummary, onClick: () -> Unit) {
 }
 
 @Composable
-private fun TemplateCard(template: HomeTemplate, onClick: () -> Unit) {
+private fun PremiumStrip(isPremium: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
+        modifier = modifier.fillMaxWidth(),
         onClick = onClick,
-        modifier = Modifier.width(132.dp),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.07f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.24f)),
     ) {
-        Column {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(96.dp)
-                    .background(Brush.linearGradient(template.colors)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Rounded.DashboardCustomize,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.9f),
-                    modifier = Modifier.size(26.dp),
+        Row(
+            modifier = Modifier.padding(horizontal = 13.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(17.dp))
+            Spacer(Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.home_premium_title),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    stringResource(if (isPremium) R.string.home_premium_active else R.string.home_premium_message),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
                 )
             }
-            Text(
-                text = stringResource(template.nameRes),
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Icon(
+                Icons.Rounded.ArrowForward,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.tertiary,
+                modifier = Modifier.size(16.dp),
             )
         }
     }
 }
 
 @Composable
-private fun PremiumPanel(
-    isPremium: Boolean,
-    onOpenPremium: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun ErrorStrip(onDismiss: () -> Unit) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        onClick = onOpenPremium,
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.09f),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f),
-        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
+        shape = MaterialTheme.shapes.small,
     ) {
         Row(
-            modifier = Modifier.padding(18.dp),
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Rounded.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.home_premium_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    stringResource(if (isPremium) R.string.home_premium_active else R.string.home_premium_message),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
             Text(
-                stringResource(if (isPremium) R.string.home_manage else R.string.home_upgrade),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.tertiary,
+                stringResource(R.string.home_import_failed),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            Text(
+                stringResource(R.string.home_dismiss),
+                modifier = Modifier.clickable(onClick = onDismiss),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
             )
         }
+    }
+}
+
+@Composable
+private fun projectAccent(type: ProjectType): Color = when (type) {
+    ProjectType.VIDEO -> MaterialTheme.colorScheme.primary
+    ProjectType.PHOTO -> MaterialTheme.colorScheme.secondary
+    ProjectType.DESIGN -> MaterialTheme.colorScheme.tertiary
+}
+
+private fun iconFor(type: ProjectType) = when (type) {
+    ProjectType.VIDEO -> Icons.Rounded.Movie
+    ProjectType.PHOTO -> Icons.Rounded.PhotoCamera
+    ProjectType.DESIGN -> Icons.Rounded.FolderOpen
+}
+
+@Composable
+private fun projectMeta(project: ProjectSummary): String {
+    return if (project.type == ProjectType.PHOTO) {
+        "${project.canvasWidth} × ${project.canvasHeight}"
+    } else {
+        "${project.canvasWidth} × ${project.canvasHeight} · ${project.fps} FPS · ${Format.duration(project.durationMs)}"
     }
 }

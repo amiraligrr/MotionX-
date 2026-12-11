@@ -12,5 +12,5 @@
     <string name="premium_best_value">بهترین ارزش</string>
     <string name="premium_billing_pending">فروشگاه پرداخت در این نسخه توسعه متصل نیست و خریدی انجام نمی‌شود. اتصال Myket و Bazaar در مرحله بعد تکمیل می‌شود.</string>
     <string name="premium_back">بازگشت</string>
-    <string name="nav_ai">هوش مصنوعی</string>
+    <string name="nav_ai">AI</string>
 </resources>

@@ -7,6 +7,15 @@
     <string name="projects_design">طراحی</string>
     <string name="projects_new_video">ویدیوی جدید</string>
     <string name="projects_new_photo">عکس جدید</string>
+    <string name="projects_new">جدید</string>
+    <string name="projects_search">جست‌وجوی پروژه‌ها</string>
+    <string name="projects_sort">مرتب‌سازی</string>
+    <string name="projects_sort_updated">آخرین ویرایش</string>
+    <string name="projects_sort_created">تاریخ ساخت</string>
+    <string name="projects_sort_name">نام</string>
+    <string name="projects_sort_duration">مدت</string>
+    <string name="projects_grid">شبکه</string>
+    <string name="projects_list">لیست</string>
     <string name="projects_rename">تغییر نام</string>
     <string name="projects_duplicate">تکثیر</string>
     <string name="projects_delete">حذف</string>
@@ -16,11 +25,12 @@
     <string name="projects_confirm">حذف</string>
     <string name="projects_save">ذخیره</string>
     <string name="projects_empty_title">هنوز پروژه‌ای نیست</string>
-    <string name="projects_empty_message">یک ویرایش جدید شروع کن؛ با ذخیره خودکار همین‌جا نمایش داده می‌شود.</string>
+    <string name="projects_empty_message">یک پروژه بساز؛ با ذخیره خودکار همین‌جا نمایش داده می‌شود.</string>
     <string name="projects_importing">در حال ساخت پروژه…</string>
     <string name="projects_import_error">وارد کردن رسانه انتخاب‌شده ممکن نشد.</string>
     <string name="projects_open">باز کردن</string>
-    <string name="projects_meta">%1$s · %2$s</string>
     <string name="projects_item_count">%1$d پروژه</string>
-    <string name="projects_updated">آخرین ویرایش %1$s</string>
+    <string name="projects_new_project_title">پروژه ویدیویی جدید</string>
+    <string name="projects_modified">%1$s</string>
+    <string name="projects_no_results">پروژه‌ای با این جست‌وجو پیدا نشد.</string>
 </resources>

@@ -18,6 +18,30 @@ Build: `myketDebug` (debug suffix `.debug`), installed and exercised on Medium_P
 | Design studio | Not implemented | Hidden in the current build |
 | `.motionx` packages | Not implemented | Schema plan documented |
 
+## UI redesign progress (current build)
+
+The first redesign pass is implemented in code:
+
+- Home is now a compact project dashboard: brand + mandatory attribution in the
+  header, one creation panel (video / photo / AI), a large "continue editing" card,
+  recent project rows, and a restrained premium strip. The oversized marketing hero
+  and half-empty action grid are gone.
+- Project library: working title search, sort (last edited / created / name / duration),
+  grid/list toggle, compact cards, project metadata, and a real new-project sheet with
+  name, aspect ratio and frame rate. Video/photo thumbnails are generated at import.
+- Editor shell: compact top bar with project meta, a cleaner preview with frame
+  stepping and timecode, a five-action bottom dock with a central Add sheet, and a
+  simpler layer-action sheet. Timeline paints are hoisted and clips now always show
+  video/audio/text lanes.
+- Settings chip groups wrap with FlowRow so they no longer overflow on narrow phones.
+- App bottom navigation is a compact custom bar with restrained route fades.
+- Preview composition building was moved off the main thread to reduce edit jank.
+
+Still missing from the redesign target: favorites/folders/backup, inline library
+playback, background colour/initial duration, canvas pinch/pan/transform handles,
+contextual layer toolbar, shapes/drawing/special layers, multi-select/group/timeline
+waveforms, the graph editor, and the `.motionx` package flow.
+
 ## Feature status
 
 ### Foundation — complete
@@ -30,11 +54,12 @@ Build: `myketDebug` (debug suffix `.debug`), installed and exercised on Medium_P
 - Clickable `Amiraligrr` attribution on Home, About and Settings, with the required
   bolder word and GitHub link.
 
-### Project library — complete for current scope
+### Project library — redesigned core complete
 
-- Real Room-backed project list, thumbnails, rename/duplicate/delete with confirmation.
-- Recent projects on Home.
-- Search/sort/grid-list/favorites/folders/import-backup remain part of the UI redesign.
+- Real Room-backed project list, generated thumbnails, search, sort, grid/list,
+  rename/duplicate/delete with confirmation and a canvas/fps creation sheet.
+- Recent and continue-editing surfaces on Home.
+- Favorites/folders/import-backup remain for the next pass.
 - Project creation from the home cards; aspect/fps configuration sheet is next.
 
 ### Video editor — real, partial professional surface

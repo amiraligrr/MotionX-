@@ -51,12 +51,24 @@ class ProjectsViewModel @Inject constructor(
         filter.value = type
     }
 
-    fun createVideo(uris: List<Uri>, onCreated: (String) -> Unit) {
+    fun createVideo(
+        uris: List<Uri>,
+        title: String? = null,
+        canvas: ir.amiraligrr.motionx.core.model.CanvasSpec? = null,
+        onCreated: (String) -> Unit,
+    ) {
         if (uris.isEmpty()) return
         viewModelScope.launch {
             local.value = Local(creating = true)
-            val title = "MotionX " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
-            val project = runCatching { creator.createVideoProject(title, uris) }.getOrNull()
+            val fallbackTitle = "MotionX " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+            val project = runCatching {
+                creator.createVideoProject(
+                    title = title?.takeIf { it.isNotBlank() } ?: fallbackTitle,
+                    uris = uris,
+                    canvas = canvas,
+                    fps = canvas?.fps ?: 30,
+                )
+            }.getOrNull()
             local.value = Local()
             if (project != null) onCreated(project.id)
             else local.value = Local(error = "IMPORT_ERROR")

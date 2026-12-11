@@ -34,4 +34,11 @@
     <string name="home_video_project">ویدیو</string>
     <string name="home_design_project">طراحی</string>
     <string name="home_untitled">بدون نام</string>
+    <string name="home_new_video_project">پروژه ویدیویی جدید</string>
+    <string name="home_create_label">پروژه جدید</string>
+    <string name="home_create_hint">بوم · نرخ فریم</string>
+    <string name="home_continue">ادامه ویرایش</string>
+    <string name="home_short_photo">عکس</string>
+    <string name="home_short_ai">AI</string>
+    <string name="home_dismiss">بستن</string>
 </resources>

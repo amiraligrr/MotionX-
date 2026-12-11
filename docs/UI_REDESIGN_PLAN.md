@@ -98,6 +98,20 @@ Design principles:
 - Graph editor shows value curves with handles; numeric input for precision.
 - Rendering uses `KeyframeEngine` so preview and export match.
 
+## Implemented in the current build
+
+- Home dashboard reorganized around one creation panel, continue-editing card and
+  compact recent-project rows; attribution remains under the wordmark.
+- Project library search/sort/grid-list, compact cards and a real creation sheet
+  (name, aspect ratio, frame rate) feeding the actual project creator.
+- Real imported-media thumbnails.
+- Minimal editor top bar, frame-step preview controls, five-action dock with an
+  Add-content sheet and a separate layer-actions sheet.
+- Three always-visible timeline lanes with localized labels, hoisted drawing paints
+  and a compact zoom control.
+- Compact custom bottom navigation and page fades; FlowRow settings chips.
+- Composition building moved off the main thread for smoother edits.
+
 ## Incremental delivery
 
 | Phase | Deliverable | Risk control |

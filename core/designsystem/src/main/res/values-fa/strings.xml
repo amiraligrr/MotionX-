@@ -15,4 +15,10 @@
     <string name="duplicate">تکثیر</string>
     <string name="more">بیشتر</string>
     <string name="close">بستن</string>
+    <string name="new_project_caption">اول بوم را تنظیم کن؛ بعداً هم قابل تغییر است.</string>
+    <string name="project_name">نام پروژه</string>
+    <string name="aspect_ratio">نسبت تصویر</string>
+    <string name="frame_rate">نرخ فریم</string>
+    <string name="choose_media">انتخاب رسانه</string>
+    <string name="new_project_privacy">رسانه از همین دستگاه خوانده می‌شود و هرگز تغییر نمی‌کند.</string>
 </resources>

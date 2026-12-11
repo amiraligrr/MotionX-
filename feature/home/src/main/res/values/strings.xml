@@ -34,4 +34,11 @@
     <string name="home_video_project">Video</string>
     <string name="home_design_project">Design</string>
     <string name="home_untitled">Untitled</string>
+    <string name="home_new_video_project">New video project</string>
+    <string name="home_create_label">New project</string>
+    <string name="home_create_hint">Canvas · frame rate</string>
+    <string name="home_continue">Continue editing</string>
+    <string name="home_short_photo">Photo</string>
+    <string name="home_short_ai">AI</string>
+    <string name="home_dismiss">Dismiss</string>
 </resources>

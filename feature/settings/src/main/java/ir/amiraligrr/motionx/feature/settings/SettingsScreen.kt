@@ -6,6 +6,8 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -96,6 +98,7 @@ private fun applyLanguage(context: Context, language: AppLanguage) {
     (context as? Activity)?.recreate()
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     state: SettingsUiState,
@@ -155,7 +158,7 @@ fun SettingsScreen(
         item {
             SettingsCard(stringResource(R.string.settings_appearance)) {
                 SettingLabel(stringResource(R.string.settings_theme))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     ThemeMode.entries.forEach { mode ->
                         MotionXChip(
                             text = stringResource(
@@ -172,7 +175,7 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(10.dp))
                 SettingLabel(stringResource(R.string.settings_language))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     AppLanguage.entries.forEach { language ->
                         MotionXChip(
                             text = stringResource(
@@ -198,7 +201,7 @@ fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 6.dp),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     WatermarkCorner.entries.forEach { corner ->
                         MotionXChip(
                             text = stringResource(
@@ -226,7 +229,7 @@ fun SettingsScreen(
         item {
             SettingsCard(stringResource(R.string.settings_export_defaults)) {
                 SettingLabel(stringResource(R.string.settings_resolution))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     ExportResolution.entries.forEach { resolution ->
                         val locked = resolution != ExportResolution.P1080 && !premium
                         MotionXChip(
@@ -242,7 +245,7 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(10.dp))
                 SettingLabel(stringResource(R.string.settings_fps))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(24, 25, 30, 50, 60).forEach { fps ->
                         MotionXChip(
                             text = "$fps",
@@ -255,7 +258,7 @@ fun SettingsScreen(
                 }
                 Spacer(Modifier.height(10.dp))
                 SettingLabel(stringResource(R.string.settings_codec))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     MotionXChip(
                         text = "H.264",
                         selected = state.settings.defaultCodec == VideoCodec.H264,

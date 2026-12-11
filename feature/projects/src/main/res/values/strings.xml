@@ -7,6 +7,15 @@
     <string name="projects_design">Design</string>
     <string name="projects_new_video">New video</string>
     <string name="projects_new_photo">New photo</string>
+    <string name="projects_new">New</string>
+    <string name="projects_search">Search projects</string>
+    <string name="projects_sort">Sort</string>
+    <string name="projects_sort_updated">Last edited</string>
+    <string name="projects_sort_created">Date created</string>
+    <string name="projects_sort_name">Name</string>
+    <string name="projects_sort_duration">Duration</string>
+    <string name="projects_grid">Grid</string>
+    <string name="projects_list">List</string>
     <string name="projects_rename">Rename</string>
     <string name="projects_duplicate">Duplicate</string>
     <string name="projects_delete">Delete</string>
@@ -16,11 +25,12 @@
     <string name="projects_confirm">Delete</string>
     <string name="projects_save">Save</string>
     <string name="projects_empty_title">No projects yet</string>
-    <string name="projects_empty_message">Start a new edit and it will appear here with autosave enabled.</string>
+    <string name="projects_empty_message">Create a project and it will appear here with autosave enabled.</string>
     <string name="projects_importing">Building project…</string>
     <string name="projects_import_error">Could not import the selected media.</string>
     <string name="projects_open">Open</string>
-    <string name="projects_meta">%1$s · %2$s</string>
     <string name="projects_item_count">%1$d projects</string>
-    <string name="projects_updated">Updated %1$s</string>
+    <string name="projects_new_project_title">New video project</string>
+    <string name="projects_modified">%1$s</string>
+    <string name="projects_no_results">No projects match your search.</string>
 </resources>

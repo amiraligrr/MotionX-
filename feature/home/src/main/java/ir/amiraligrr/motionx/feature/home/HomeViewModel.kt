@@ -52,14 +52,21 @@ class HomeViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
-    fun createVideoProject(uris: List<Uri>, onCreated: (String) -> Unit) {
+    fun createVideoProject(
+        uris: List<Uri>,
+        title: String? = null,
+        canvas: ir.amiraligrr.motionx.core.model.CanvasSpec? = null,
+        onCreated: (String) -> Unit,
+    ) {
         if (uris.isEmpty() || local.value.creating) return
         viewModelScope.launch {
             local.value = LocalState(creating = true)
             runCatching {
-                val baseTitle = "MotionX " + java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault())
-                    .format(java.util.Date())
-                projectCreator.createVideoProject(baseTitle, uris)
+                val baseTitle = title?.takeIf { it.isNotBlank() } ?: "MotionX " + java.text.SimpleDateFormat(
+                    "MMM d, HH:mm",
+                    java.util.Locale.getDefault(),
+                ).format(java.util.Date())
+                projectCreator.createVideoProject(baseTitle, uris, canvas = canvas, fps = canvas?.fps ?: 30)
             }.onSuccess { project ->
                 local.value = LocalState(creating = false)
                 if (project == null) {

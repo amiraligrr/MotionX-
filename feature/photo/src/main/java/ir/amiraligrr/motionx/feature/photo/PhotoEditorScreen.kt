@@ -178,6 +178,7 @@ fun PhotoEditorRoute(
             Column(modifier = Modifier.fillMaxSize()) {
                 PhotoTopBar(
                     title = state.project?.title ?: stringResource(R.string.photo_title),
+                    meta = state.project?.let { "${it.canvas.width} × ${it.canvas.height}" } ?: "",
                     canUndo = state.canUndo,
                     canRedo = state.canRedo,
                     onBack = {
@@ -192,7 +193,7 @@ fun PhotoEditorRoute(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
-                        .background(Color.Black),
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     val bitmap = if (cropMode) state.cropPreview ?: state.preview else state.preview
@@ -205,7 +206,11 @@ fun PhotoEditorRoute(
                             } else {
                                 Modifier.fillMaxHeight().aspectRatio(aspect)
                             }
-                            Box(modifier = imageModifier) {
+                            Box(
+                                modifier = imageModifier
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(Color.Black)
+                            ) {
                                 Image(
                                     bitmap = bitmap.asImageBitmap(),
                                     contentDescription = null,
@@ -318,6 +323,7 @@ fun PhotoEditorRoute(
 @Composable
 private fun PhotoTopBar(
     title: String,
+    meta: String,
     canUndo: Boolean,
     canRedo: Boolean,
     onBack: () -> Unit,
@@ -335,9 +341,11 @@ private fun PhotoTopBar(
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                stringResource(R.string.photo_saved),
+                (if (meta.isNotBlank()) "$meta · " else "") + stringResource(R.string.photo_saved),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         IconButton(onClick = onUndo, enabled = canUndo) {

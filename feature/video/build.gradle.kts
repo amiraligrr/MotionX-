@@ -51,6 +51,7 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(libs.media3.common)
     implementation(libs.media3.exoplayer)
+    implementation(libs.media3.transformer)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.coil.compose)
 }

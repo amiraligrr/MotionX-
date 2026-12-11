@@ -110,4 +110,14 @@
     <string name="premium_required">نیازمند اشتراک ویژه</string>
     <string name="premium_open">باز کردن بخش ویژه</string>
     <string name="retry">تلاش دوباره</string>
+    <string name="video_tool_add">افزودن</string>
+    <string name="video_tool_more">بیشتر</string>
+    <string name="video_add_title">افزودن به تایم‌لاین</string>
+    <string name="video_add_subtitle">یک لایه واقعی و قابل ویرایش بساز</string>
+    <string name="video_add_media_desc">ویدیو، عکس یا چند فایل</string>
+    <string name="video_add_text_desc">عنوان، زیرنویس، پاراگراف</string>
+    <string name="video_add_audio_desc">موسیقی، افکت صوتی، نریشن</string>
+    <string name="video_add_effects_desc">درخشش، نور، بافت، اعوجاج</string>
+    <string name="video_more_title">عملیات لایه</string>
+    <string name="video_more_subtitle">همه روی کلیپ انتخاب‌شده اعمال می‌شوند</string>
 </resources>

@@ -15,4 +15,10 @@
     <string name="duplicate">Duplicate</string>
     <string name="more">More</string>
     <string name="close">Close</string>
+    <string name="new_project_caption">Set the canvas first. You can change it later.</string>
+    <string name="project_name">Project name</string>
+    <string name="aspect_ratio">Aspect ratio</string>
+    <string name="frame_rate">Frame rate</string>
+    <string name="choose_media">Choose media</string>
+    <string name="new_project_privacy">Media is read from this device and never modified.</string>
 </resources>

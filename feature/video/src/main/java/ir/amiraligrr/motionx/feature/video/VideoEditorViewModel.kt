@@ -31,6 +31,7 @@ import ir.amiraligrr.motionx.core.storage.MediaProbe
 import ir.amiraligrr.motionx.core.storage.MediaStoreWriter
 import ir.amiraligrr.motionx.core.storage.ProjectFiles
 import ir.amiraligrr.motionx.engine.effects.EffectCatalog
+import ir.amiraligrr.motionx.engine.video.CompositionFactory
 import ir.amiraligrr.motionx.engine.video.DeviceCapabilities
 import ir.amiraligrr.motionx.engine.video.ExportSummary
 import ir.amiraligrr.motionx.engine.video.VideoExporter
@@ -172,7 +173,12 @@ class VideoEditorViewModel @Inject constructor(
         if (preview == null) {
             preview = VideoPreviewController(appContext).also { it.addListener(playerListener) }
         }
-        preview?.setProject(project, includeWatermark = !premium)
+        viewModelScope.launch {
+            val composition = withContext(io) {
+                CompositionFactory.build(appContext, project, includeWatermark = !premium)
+            }
+            preview?.setComposition(composition)
+        }
     }
 
     fun attachSurface(surface: Surface, width: Int, height: Int) {
@@ -471,7 +477,10 @@ class VideoEditorViewModel @Inject constructor(
             val wasPlaying = _state.value.isPlaying
             val position = preview?.currentPositionMs() ?: 0L
             val controller = preview ?: return@launch
-            controller.setProject(project, includeWatermark = !premium)
+            val composition = withContext(io) {
+                CompositionFactory.build(appContext, project, includeWatermark = !premium)
+            }
+            controller.setComposition(composition)
             if (wasPlaying) controller.play()
             if (position > 0) controller.seekTo(position)
         }

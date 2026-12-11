@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,11 +27,10 @@ import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,13 +41,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -127,6 +129,10 @@ fun MotionXApp(viewModel: AppViewModel = hiltViewModel()) {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
+                enterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)) },
+                exitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(110)) },
+                popEnterTransition = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)) },
+                popExitTransition = { androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(110)) },
             ) {
                 composable(Routes.HOME) {
                     HomeRoute(
@@ -220,39 +226,81 @@ fun MotionXApp(viewModel: AppViewModel = hiltViewModel()) {
 
 @Composable
 private fun MotionXBottomBar(currentRoute: String?, onNavigate: (String) -> Unit) {
-    NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
+    Surface(color = MaterialTheme.colorScheme.surface) {
+        Column {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), thickness = 1.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .height(58.dp),
+            ) {
+                BottomBarItem(
+                    icon = Icons.Rounded.Home,
+                    label = stringResource(R.string.nav_home),
+                    selected = currentRoute == Routes.HOME,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onNavigate(Routes.HOME) },
+                )
+                BottomBarItem(
+                    icon = Icons.Rounded.Movie,
+                    label = stringResource(R.string.nav_video),
+                    selected = currentRoute == Routes.VIDEO_STUDIO,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onNavigate(Routes.VIDEO_STUDIO) },
+                )
+                BottomBarItem(
+                    icon = Icons.Rounded.PhotoCamera,
+                    label = stringResource(R.string.nav_photo),
+                    selected = currentRoute == Routes.PHOTO_STUDIO,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onNavigate(Routes.PHOTO_STUDIO) },
+                )
+                BottomBarItem(
+                    icon = Icons.Rounded.AutoAwesome,
+                    label = stringResource(R.string.nav_ai),
+                    selected = currentRoute == Routes.AI_STUDIO,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onNavigate(Routes.AI_STUDIO) },
+                )
+                BottomBarItem(
+                    icon = Icons.Rounded.FolderOpen,
+                    label = stringResource(R.string.nav_projects),
+                    selected = currentRoute == Routes.PROJECTS,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onNavigate(Routes.PROJECTS) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BottomBarItem(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val color by androidx.compose.animation.animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        label = "navColor",
+    )
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        NavigationBarItem(
-            selected = currentRoute == Routes.HOME,
-            onClick = { onNavigate(Routes.HOME) },
-            icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_home), style = MaterialTheme.typography.labelSmall) },
-        )
-        NavigationBarItem(
-            selected = currentRoute == Routes.VIDEO_STUDIO,
-            onClick = { onNavigate(Routes.VIDEO_STUDIO) },
-            icon = { Icon(Icons.Rounded.Movie, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_video), style = MaterialTheme.typography.labelSmall) },
-        )
-        NavigationBarItem(
-            selected = currentRoute == Routes.PHOTO_STUDIO,
-            onClick = { onNavigate(Routes.PHOTO_STUDIO) },
-            icon = { Icon(Icons.Rounded.PhotoCamera, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_photo), style = MaterialTheme.typography.labelSmall) },
-        )
-        NavigationBarItem(
-            selected = currentRoute == Routes.AI_STUDIO,
-            onClick = { onNavigate(Routes.AI_STUDIO) },
-            icon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_ai), style = MaterialTheme.typography.labelSmall) },
-        )
-        NavigationBarItem(
-            selected = currentRoute == Routes.PROJECTS,
-            onClick = { onNavigate(Routes.PROJECTS) },
-            icon = { Icon(Icons.Rounded.FolderOpen, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_projects), style = MaterialTheme.typography.labelSmall) },
+        Icon(icon, contentDescription = label, tint = color, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.height(3.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+            color = color,
+            maxLines = 1,
         )
     }
 }
