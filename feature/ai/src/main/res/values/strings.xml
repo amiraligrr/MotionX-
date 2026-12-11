@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">AI Studio</string>
+    <string name="ai_subtitle">On-device intelligence for your media. Nothing leaves this phone unless you explicitly approve a remote job.</string>
+    <string name="ai_privacy_badge">ON-DEVICE</string>
+    <string name="ai_privacy_note">These three tools run fully on this device. No image is uploaded. Remote captioning and enhancement can be enabled later through the authenticated MotionX AI gateway.</string>
+    <string name="ai_enhance_title">Smart enhance</string>
+    <string name="ai_enhance_desc">Analyzes exposure, contrast and saturation, then applies a balanced grade.</string>
+    <string name="ai_bg_title">Background removal</string>
+    <string name="ai_bg_desc">Segments the subject and exports a transparent PNG. Best for people and portraits.</string>
+    <string name="ai_reframe_title">Smart reframe</string>
+    <string name="ai_reframe_desc">Finds the strongest face and reframes to vertical 9:16.</string>
+    <string name="ai_choose_image">Choose image</string>
+    <string name="ai_processing">Processing on device…</string>
+    <string name="ai_result">Result</string>
+    <string name="ai_saved">Saved to your gallery</string>
+    <string name="ai_save_note">A new file is saved; your original is untouched.</string>
+    <string name="ai_share">Share</string>
+    <string name="ai_open">Open</string>
+    <string name="ai_again">Process another</string>
+    <string name="ai_error">AI processing failed</string>
+    <string name="ai_loading">Running on-device model…</string>
+    <string name="ai_close">Close</string>
+    <string name="ai_tools">Tools</string>
+    <string name="ai_engine_note">ML Kit segmentation and face detection · local enhancement engine</string>
+</resources>

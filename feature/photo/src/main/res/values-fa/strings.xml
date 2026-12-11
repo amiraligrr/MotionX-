@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_title">استودیوی عکس</string>
+    <string name="photo_loading">در حال بارگذاری عکس…</string>
+    <string name="photo_back">بازگشت</string>
+    <string name="photo_undo">واگرد</string>
+    <string name="photo_redo">جلو</string>
+    <string name="photo_export">خروجی</string>
+    <string name="photo_saved">محلی ذخیره شد</string>
+    <string name="photo_processing">در حال رندر پیش‌نمایش…</string>
+    <string name="photo_tool_crop">برش</string>
+    <string name="photo_tool_light">نور</string>
+    <string name="photo_tool_color">رنگ</string>
+    <string name="photo_tool_effects">افکت‌ها</string>
+    <string name="photo_tool_filters">فیلترها</string>
+    <string name="photo_tool_text">متن</string>
+    <string name="photo_tool_layers">لایه‌ها</string>
+
+    <string name="photo_crop_rotate">چرخش ۹۰°</string>
+    <string name="photo_crop_flip_h">قرینه افقی</string>
+    <string name="photo_crop_flip_v">قرینه عمودی</string>
+    <string name="photo_crop_straighten">تراز کردن</string>
+    <string name="photo_crop_aspect">نسبت تصویر</string>
+    <string name="photo_crop_free">آزاد</string>
+    <string name="photo_crop_reset">بازنشانی ویرایش‌ها</string>
+    <string name="photo_crop_apply">اعمال برش</string>
+    <string name="photo_crop_hint">گوشه‌ها یا داخل کادر را بکش تا کادربندی کنی.</string>
+
+    <string name="photo_adjust_exposure">نوردهی</string>
+    <string name="photo_adjust_brightness">روشنایی</string>
+    <string name="photo_adjust_contrast">کنتراست</string>
+    <string name="photo_adjust_highlights">هایلایت‌ها</string>
+    <string name="photo_adjust_shadows">سایه‌ها</string>
+    <string name="photo_adjust_whites">سفیدها</string>
+    <string name="photo_adjust_blacks">سیاه‌ها</string>
+    <string name="photo_adjust_saturation">اشباع</string>
+    <string name="photo_adjust_vibrance">ویتینس</string>
+    <string name="photo_adjust_temperature">دمای رنگ</string>
+    <string name="photo_adjust_tint">تینت</string>
+    <string name="photo_adjust_vignette">وینیت</string>
+    <string name="photo_adjust_grain">گریْن</string>
+    <string name="photo_adjust_blur">بلور</string>
+    <string name="photo_adjust_sharpen">شارپ</string>
+    <string name="photo_adjust_glow">درخشش</string>
+    <string name="photo_reset">بازنشانی</string>
+
+    <string name="photo_text_add">افزودن متن</string>
+    <string name="photo_text_hint">متن شما</string>
+    <string name="photo_text_color">رنگ</string>
+    <string name="photo_text_size">اندازه</string>
+    <string name="photo_text_add_action">افزودن به بوم</string>
+    <string name="photo_sticker_add">افزودن استیکر</string>
+    <string name="photo_layers_title">لایه‌ها</string>
+    <string name="photo_layers_empty">برای ساخت لایه، متن یا استیکر اضافه کن.</string>
+    <string name="photo_layer_opacity">شفافیت</string>
+    <string name="photo_layer_x">افقی</string>
+    <string name="photo_layer_y">عمودی</string>
+    <string name="photo_layer_rotation">چرخش</string>
+    <string name="photo_layer_delete">حذف لایه</string>
+    <string name="photo_layer_selected">لایه انتخاب‌شده</string>
+
+    <string name="photo_export_title">خروجی عکس</string>
+    <string name="photo_export_format">فرمت</string>
+    <string name="photo_export_quality">کیفیت</string>
+    <string name="photo_export_size">اندازه خروجی</string>
+    <string name="photo_export_original">اندازه اصلی</string>
+    <string name="photo_export_watermark_added">خروجی رایگان — واترمارک MotionX اضافه می‌شود</string>
+    <string name="photo_export_watermark_removed">خروجی ویژه — بدون واترمارک</string>
+    <string name="photo_export_button">خروجی تصویر</string>
+    <string name="photo_exporting">در حال رندر تصویر…</string>
+    <string name="photo_export_done">تصویر خارج شد</string>
+    <string name="photo_export_details">%1$s · %2$s</string>
+    <string name="photo_export_open">باز کردن تصویر</string>
+    <string name="photo_export_share">اشتراک‌گذاری</string>
+    <string name="photo_export_close">بستن</string>
+    <string name="photo_export_failed">خروجی تصویر ناموفق بود</string>
+    <string name="photo_export_cancel">انصراف</string>
+    <string name="photo_error_decode">این تصویر خوانده نشد.</string>
+</resources>

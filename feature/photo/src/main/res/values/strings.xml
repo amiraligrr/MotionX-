@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_title">Photo studio</string>
+    <string name="photo_loading">Loading photo…</string>
+    <string name="photo_back">Back</string>
+    <string name="photo_undo">Undo</string>
+    <string name="photo_redo">Redo</string>
+    <string name="photo_export">Export</string>
+    <string name="photo_saved">Saved locally</string>
+    <string name="photo_processing">Rendering preview…</string>
+    <string name="photo_tool_crop">Crop</string>
+    <string name="photo_tool_light">Light</string>
+    <string name="photo_tool_color">Color</string>
+    <string name="photo_tool_effects">Effects</string>
+    <string name="photo_tool_filters">Filters</string>
+    <string name="photo_tool_text">Text</string>
+    <string name="photo_tool_layers">Layers</string>
+
+    <string name="photo_crop_rotate">Rotate 90°</string>
+    <string name="photo_crop_flip_h">Flip H</string>
+    <string name="photo_crop_flip_v">Flip V</string>
+    <string name="photo_crop_straighten">Straighten</string>
+    <string name="photo_crop_aspect">Aspect ratio</string>
+    <string name="photo_crop_free">Free</string>
+    <string name="photo_crop_reset">Reset edits</string>
+    <string name="photo_crop_apply">Apply crop</string>
+    <string name="photo_crop_hint">Drag the corners or inside the frame to reframe.</string>
+
+    <string name="photo_adjust_exposure">Exposure</string>
+    <string name="photo_adjust_brightness">Brightness</string>
+    <string name="photo_adjust_contrast">Contrast</string>
+    <string name="photo_adjust_highlights">Highlights</string>
+    <string name="photo_adjust_shadows">Shadows</string>
+    <string name="photo_adjust_whites">Whites</string>
+    <string name="photo_adjust_blacks">Blacks</string>
+    <string name="photo_adjust_saturation">Saturation</string>
+    <string name="photo_adjust_vibrance">Vibrance</string>
+    <string name="photo_adjust_temperature">Temperature</string>
+    <string name="photo_adjust_tint">Tint</string>
+    <string name="photo_adjust_vignette">Vignette</string>
+    <string name="photo_adjust_grain">Grain</string>
+    <string name="photo_adjust_blur">Blur</string>
+    <string name="photo_adjust_sharpen">Sharpen</string>
+    <string name="photo_adjust_glow">Glow</string>
+    <string name="photo_reset">Reset</string>
+
+    <string name="photo_text_add">Add text</string>
+    <string name="photo_text_hint">Your text</string>
+    <string name="photo_text_color">Color</string>
+    <string name="photo_text_size">Size</string>
+    <string name="photo_text_add_action">Add to canvas</string>
+    <string name="photo_sticker_add">Add sticker</string>
+    <string name="photo_layers_title">Layers</string>
+    <string name="photo_layers_empty">Add text or a sticker to build layers.</string>
+    <string name="photo_layer_opacity">Opacity</string>
+    <string name="photo_layer_x">Horizontal</string>
+    <string name="photo_layer_y">Vertical</string>
+    <string name="photo_layer_rotation">Rotation</string>
+    <string name="photo_layer_delete">Delete layer</string>
+    <string name="photo_layer_selected">Selected layer</string>
+
+    <string name="photo_export_title">Export photo</string>
+    <string name="photo_export_format">Format</string>
+    <string name="photo_export_quality">Quality</string>
+    <string name="photo_export_size">Output size</string>
+    <string name="photo_export_original">Original</string>
+    <string name="photo_export_watermark_added">Free export — MotionX watermark included</string>
+    <string name="photo_export_watermark_removed">Premium export — no watermark</string>
+    <string name="photo_export_button">Export image</string>
+    <string name="photo_exporting">Rendering image…</string>
+    <string name="photo_export_done">Image exported</string>
+    <string name="photo_export_details">%1$s · %2$s</string>
+    <string name="photo_export_open">Open image</string>
+    <string name="photo_export_share">Share</string>
+    <string name="photo_export_close">Close</string>
+    <string name="photo_export_failed">Image export failed</string>
+    <string name="photo_export_cancel">Cancel</string>
+    <string name="photo_error_decode">Could not decode this image.</string>
+</resources>

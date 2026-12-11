@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">استودیوی هوش مصنوعی</string>
+    <string name="ai_subtitle">هوش مصنوعی روی دستگاه برای رسانه‌هایت. تا زمانی که یک کار ابری را صریحاً تأیید نکنی، چیزی از گوشی خارج نمی‌شود.</string>
+    <string name="ai_privacy_badge">روی دستگاه</string>
+    <string name="ai_privacy_note">این سه ابزار کاملاً روی همین دستگاه اجرا می‌شوند و تصویری آپلود نمی‌شود. زیرنویس و بهبود ابری در آینده از طریق درگاه احراز هویت‌شده MotionX فعال می‌شود.</string>
+    <string name="ai_enhance_title">بهبود هوشمند</string>
+    <string name="ai_enhance_desc">نوردهی، کنتراست و اشباع را تحلیل و یک گرید متعادل اعمال می‌کند.</string>
+    <string name="ai_bg_title">حذف پس‌زمینه</string>
+    <string name="ai_bg_desc">سوژه را جدا و PNG شفاف ذخیره می‌کند. برای افراد و پرتره مناسب‌تر است.</string>
+    <string name="ai_reframe_title">کادربندی هوشمند</string>
+    <string name="ai_reframe_desc">قوی‌ترین چهره را پیدا و کادر را به ۹:۱۶ عمودی تغییر می‌دهد.</string>
+    <string name="ai_choose_image">انتخاب تصویر</string>
+    <string name="ai_processing">در حال پردازش روی دستگاه…</string>
+    <string name="ai_result">نتیجه</string>
+    <string name="ai_saved">در گالری ذخیره شد</string>
+    <string name="ai_save_note">یک فایل جدید ذخیره می‌شود؛ تصویر اصلی دست‌نخورده می‌ماند.</string>
+    <string name="ai_share">اشتراک‌گذاری</string>
+    <string name="ai_open">باز کردن</string>
+    <string name="ai_again">پردازش تصویر دیگر</string>
+    <string name="ai_error">پردازش هوش مصنوعی ناموفق بود</string>
+    <string name="ai_loading">مدل روی دستگاه در حال اجراست…</string>
+    <string name="ai_close">بستن</string>
+    <string name="ai_tools">ابزارها</string>
+    <string name="ai_engine_note">تقسیم‌بندی و تشخیص چهره ML Kit · موتور بهبود محلی</string>
+</resources>
