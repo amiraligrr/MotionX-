@@ -23,4 +23,5 @@
     <string name="ai_close">بستن</string>
     <string name="ai_tools">ابزارها</string>
     <string name="ai_engine_note">تقسیم‌بندی و تشخیص چهره ML Kit · موتور بهبود محلی</string>
+    <string name="ai_share_chooser">اشتراک‌گذاری تصویر MotionX</string>
 </resources>

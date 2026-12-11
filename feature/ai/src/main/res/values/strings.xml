@@ -23,4 +23,5 @@
     <string name="ai_close">Close</string>
     <string name="ai_tools">Tools</string>
     <string name="ai_engine_note">ML Kit segmentation and face detection · local enhancement engine</string>
+    <string name="ai_share_chooser">Share MotionX image</string>
 </resources>

@@ -34,6 +34,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Redo
+import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -46,10 +48,8 @@ import androidx.compose.material.icons.rounded.Flip
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Redo
 import androidx.compose.material.icons.rounded.Rotate90DegreesCcw
 import androidx.compose.material.icons.rounded.TextFields
-import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -349,10 +349,10 @@ private fun PhotoTopBar(
             )
         }
         IconButton(onClick = onUndo, enabled = canUndo) {
-            Icon(Icons.Rounded.Undo, contentDescription = stringResource(R.string.photo_undo))
+            Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = stringResource(R.string.photo_undo))
         }
         IconButton(onClick = onRedo, enabled = canRedo) {
-            Icon(Icons.Rounded.Redo, contentDescription = stringResource(R.string.photo_redo))
+            Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = stringResource(R.string.photo_redo))
         }
         Surface(
             onClick = onExport,
@@ -722,7 +722,7 @@ private fun PhotoToolPanel(
                 LayerControls(selectedLayer, onUpdateLayer, onDeleteLayer)
                 if (document.layers.isNotEmpty()) {
                     Text(
-                        "${document.layers.size} layers",
+                        stringResource(R.string.photo_layers_count, document.layers.size),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -995,7 +995,7 @@ private fun shareImage(context: Context, uri: Uri, name: String) {
             .putExtra(Intent.EXTRA_STREAM, uri)
             .putExtra(Intent.EXTRA_TITLE, name)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context.startActivity(Intent.createChooser(intent, "Share MotionX image"))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.photo_share_chooser)))
     }
 }
 

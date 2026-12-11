@@ -76,4 +76,6 @@
     <string name="photo_export_failed">خروجی تصویر ناموفق بود</string>
     <string name="photo_export_cancel">انصراف</string>
     <string name="photo_error_decode">این تصویر خوانده نشد.</string>
+    <string name="photo_layers_count">%1$d لایه</string>
+    <string name="photo_share_chooser">اشتراک‌گذاری تصویر MotionX</string>
 </resources>

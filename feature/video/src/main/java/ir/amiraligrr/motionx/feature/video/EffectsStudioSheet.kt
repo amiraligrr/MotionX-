@@ -238,7 +238,7 @@ fun EffectsStudioSheet(
                 }
                 item {
                     Text(
-                        "Transitions, 3D and Roto Brush are planned for the next engine release.",
+                        stringResource(R.string.effects_roadmap),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
                         modifier = Modifier.padding(top = 12.dp),
@@ -432,7 +432,7 @@ private fun EffectParameterEditor(
     val definition = EffectCatalog.find(effect.typeId)
     if (definition == null) {
         Text(
-            "This effect has a preset-driven render path and can be removed from the applied list.",
+            stringResource(R.string.effects_preset_note),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(vertical = 24.dp),
         )
@@ -538,11 +538,13 @@ private fun EffectParameterEditor(
                             durationMs = clip.durationMs,
                             modifier = Modifier.weight(1f).height(30.dp),
                         )
-                        frames.forEach { frame ->
-                            MotionXChip(
-                                text = "${frame.timeMs / 1000f}s ×",
-                                onClick = { onRemoveKeyframe(effect.id, spec.key, frame.timeMs) },
-                            )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            items(frames, key = { it.timeMs }) { frame ->
+                                MotionXChip(
+                                    text = "${frame.timeMs / 1000f}s ×",
+                                    onClick = { onRemoveKeyframe(effect.id, spec.key, frame.timeMs) },
+                                )
+                            }
                         }
                     }
                 }
@@ -561,7 +563,7 @@ private fun EffectParameterEditor(
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                "Keyframes are evaluated in clip time. Add a keyframe, move the playhead and change the value to animate.",
+                stringResource(R.string.effects_keyframe_help),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             )

@@ -138,10 +138,10 @@ class PhotoEditorViewModel @Inject constructor(
         val source = sourcePreview ?: return
         previewJob?.cancel()
         previewJob = viewModelScope.launch {
-            delay(120)
+            delay(140)
             _state.update { it.copy(processing = true) }
             val rendered = withContext(io) {
-                runCatching { PhotoRenderer.render(source, document, maxDimension = 1280) }.getOrNull()
+                runCatching { PhotoRenderer.render(source, document, maxDimension = 1000) }.getOrNull()
             }
             _state.update { it.copy(preview = rendered ?: it.preview, processing = false) }
         }
@@ -155,7 +155,7 @@ class PhotoEditorViewModel @Inject constructor(
             _state.update { it.copy(processing = true) }
             val rendered = withContext(io) {
                 runCatching {
-                    PhotoRenderer.render(source, document.copy(crop = NormalizedRect()), maxDimension = 1280)
+                    PhotoRenderer.render(source, document.copy(crop = NormalizedRect()), maxDimension = 1100)
                 }.getOrNull()
             }
             _state.update { it.copy(cropPreview = rendered, processing = false) }

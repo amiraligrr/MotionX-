@@ -35,6 +35,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Redo
+import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Audiotrack
@@ -54,9 +56,7 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material.icons.rounded.Redo
 import androidx.compose.material.icons.rounded.TextFields
-import androidx.compose.material.icons.rounded.Undo
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -469,10 +469,10 @@ private fun EditorTopBar(
             )
         }
         IconButton(onClick = onUndo, enabled = canUndo) {
-            Icon(Icons.Rounded.Undo, contentDescription = stringResource(R.string.video_undo))
+            Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = stringResource(R.string.video_undo))
         }
         IconButton(onClick = onRedo, enabled = canRedo) {
-            Icon(Icons.Rounded.Redo, contentDescription = stringResource(R.string.video_redo))
+            Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = stringResource(R.string.video_redo))
         }
         Surface(
             onClick = onExport,
@@ -851,7 +851,7 @@ private fun TextEditorSheet(
     var shadow by remember { mutableStateOf(initial?.shadow ?: true) }
     var positionX by remember { mutableFloatStateOf(initial?.positionX ?: 0f) }
     var positionY by remember { mutableFloatStateOf(initial?.positionY ?: 0f) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var showEmptyError by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -867,15 +867,15 @@ private fun TextEditorSheet(
         )
         OutlinedTextField(
             value = text,
-            onValueChange = { text = it; error = null },
+            onValueChange = { text = it; showEmptyError = false },
             modifier = Modifier.fillMaxWidth(),
             placeholder = { Text(stringResource(R.string.text_hint)) },
             minLines = 2,
             maxLines = 4,
             shape = MaterialTheme.shapes.medium,
         )
-        if (error != null) {
-            Text(error!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+        if (showEmptyError) {
+            Text(stringResource(R.string.text_empty_error), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
         }
         Spacer(Modifier.height(10.dp))
         Text(stringResource(R.string.text_size), style = MaterialTheme.typography.labelSmall)
@@ -915,7 +915,7 @@ private fun TextEditorSheet(
             modifier = Modifier.fillMaxWidth(),
             onClick = {
                 if (text.isBlank()) {
-                    error = "Write something first."
+                    showEmptyError = true
                 } else {
                     onApply(
                         TextSpec(
@@ -1053,7 +1053,7 @@ private fun AudioSheet(
             val audioClips = TimelineEngine.audioClips(project)
             if (audioClips.isNotEmpty()) {
                 Text(
-                    "Music: ${audioClips.size} clip(s)",
+                    stringResource(R.string.audio_music_count, audioClips.size),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1258,7 +1258,7 @@ private fun shareVideo(context: Context, uri: Uri) {
             .setType("video/mp4")
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context.startActivity(Intent.createChooser(intent, "Share MotionX video"))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_video_title)))
     }
 }
 

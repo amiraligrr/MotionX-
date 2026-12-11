@@ -76,4 +76,6 @@
     <string name="photo_export_failed">Image export failed</string>
     <string name="photo_export_cancel">Cancel</string>
     <string name="photo_error_decode">Could not decode this image.</string>
+    <string name="photo_layers_count">%1$d layers</string>
+    <string name="photo_share_chooser">Share MotionX image</string>
 </resources>

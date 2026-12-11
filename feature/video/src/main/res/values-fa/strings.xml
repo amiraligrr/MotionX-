@@ -120,4 +120,9 @@
     <string name="video_add_effects_desc">درخشش، نور، بافت، اعوجاج</string>
     <string name="video_more_title">عملیات لایه</string>
     <string name="video_more_subtitle">همه روی کلیپ انتخاب‌شده اعمال می‌شوند</string>
+    <string name="audio_music_count">موسیقی · %1$d کلیپ</string>
+    <string name="effects_preset_note">این پریست مسیر رندر ثابت دارد؛ از لیست اعمال‌شده حذفش کن.</string>
+    <string name="effects_roadmap">ترنزیشن‌ها، سه‌بعدی و روتو براش برای نسخه بعدی موتور برنامه‌ریزی شده‌اند.</string>
+    <string name="effects_keyframe_help">کی‌فریم‌ها در زمان کلیپ ارزیابی می‌شوند. کی‌فریم بگذار، پلی‌هد را جابه‌جا کن و مقدار را تغییر بده.</string>
+    <string name="share_video_title">اشتراک‌گذاری ویدیوی MotionX</string>
 </resources>

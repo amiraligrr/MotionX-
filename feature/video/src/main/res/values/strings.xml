@@ -120,4 +120,9 @@
     <string name="video_add_effects_desc">Glow, light, texture, warp</string>
     <string name="video_more_title">Layer actions</string>
     <string name="video_more_subtitle">Everything applies to the selected clip</string>
+    <string name="audio_music_count">Music · %1$d clips</string>
+    <string name="effects_preset_note">This preset has a fixed render path; remove it from the applied list.</string>
+    <string name="effects_roadmap">Transitions, 3D and Roto Brush are planned for the next engine release.</string>
+    <string name="effects_keyframe_help">Keyframes are evaluated in clip time. Add a keyframe, move the playhead and change the value to animate.</string>
+    <string name="share_video_title">Share MotionX video</string>
 </resources>
