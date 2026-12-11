@@ -136,7 +136,7 @@ private fun EditableTextLayer(
         fontStyle = if (spec.italic) FontStyle.Italic else FontStyle.Normal,
         textAlign = alignment,
         textDirection = TextDirection.Content,
-        shadow = if (spec.shadow && spec.animation != TextAnimation.NONE) {
+        shadow = if (spec.shadow) {
             Shadow(Color.Black.copy(alpha = 0.7f), Offset(0f, baseFontPx * 0.06f), baseFontPx * 0.12f)
         } else null,
     )
