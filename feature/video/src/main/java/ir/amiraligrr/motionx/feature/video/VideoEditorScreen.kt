@@ -11,6 +11,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -106,6 +107,8 @@ import ir.amiraligrr.motionx.core.common.Format
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXChip
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXPrimaryButton
 import ir.amiraligrr.motionx.core.designsystem.components.PremiumBadge
+import ir.amiraligrr.motionx.core.designsystem.theme.MotionXCtaGradient
+import ir.amiraligrr.motionx.core.designsystem.theme.SpaceGrotesk
 import ir.amiraligrr.motionx.core.model.AspectPreset
 import ir.amiraligrr.motionx.core.model.ExportResolution
 import ir.amiraligrr.motionx.core.model.SupportedFrameRates
@@ -240,6 +243,7 @@ fun VideoEditorRoute(
                                 .fillMaxSize()
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(Color.Black)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
                         ) {
                             val aspect = project.canvas.width.toFloat() / project.canvas.height.toFloat()
                             val available = maxWidth.value / maxHeight.value
@@ -318,7 +322,8 @@ fun VideoEditorRoute(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(186.dp)
-                        .background(MaterialTheme.colorScheme.surface),
+                        .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)),
                 )
                 EditorDock(
                     onAdd = { sheet = EditorSheet.AddContent },
@@ -527,20 +532,18 @@ private fun EditorTopBar(
         IconButton(onClick = onSettings) {
             Icon(Icons.Rounded.Tune, contentDescription = stringResource(R.string.video_project_settings), modifier = Modifier.size(19.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Surface(
-            onClick = onExport,
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.padding(end = 6.dp),
+        Box(
+            modifier = Modifier
+                .padding(end = 6.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Brush.linearGradient(MotionXCtaGradient))
+                .clickable(onClick = onExport)
+                .padding(horizontal = 13.dp, vertical = 8.dp),
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Rounded.Upload, contentDescription = null, modifier = Modifier.size(15.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Upload, contentDescription = null, modifier = Modifier.size(15.dp), tint = Color.White)
                 Spacer(Modifier.width(5.dp))
-                Text(stringResource(R.string.video_export), style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.video_export), style = MaterialTheme.typography.labelMedium, color = Color.White)
             }
         }
     }
@@ -687,11 +690,13 @@ private fun PreviewControls(
                 Format.timecode(positionMs, fps),
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.White.copy(alpha = 0.9f),
+                fontFamily = SpaceGrotesk,
             )
             Text(
                 " / ${Format.timecode(durationMs, fps)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.White.copy(alpha = 0.5f),
+                fontFamily = SpaceGrotesk,
             )
         }
         }
@@ -766,8 +771,8 @@ private fun DockButton(
                 .size(if (primary) 30.dp else 26.dp)
                 .clip(if (primary) CircleShape else RoundedCornerShape(7.dp))
                 .background(
-                    if (primary) MaterialTheme.colorScheme.primary
-                    else Color.Transparent
+                    if (primary) Brush.linearGradient(MotionXCtaGradient)
+                    else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
                 ),
             contentAlignment = Alignment.Center,
         ) {

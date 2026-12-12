@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -99,6 +100,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.amiraligrr.motionx.core.common.Format
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXChip
+import ir.amiraligrr.motionx.core.designsystem.components.MotionXBackdrop
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXPrimaryButton
 import ir.amiraligrr.motionx.core.designsystem.components.PremiumBadge
 import ir.amiraligrr.motionx.core.model.NormalizedRect
@@ -108,6 +110,7 @@ import ir.amiraligrr.motionx.core.model.PhotoLayerType
 import ir.amiraligrr.motionx.engine.photo.PhotoExportFormat
 import ir.amiraligrr.motionx.engine.photo.PhotoExportOptions
 import ir.amiraligrr.motionx.engine.photo.PhotoFilters
+import ir.amiraligrr.motionx.core.designsystem.theme.MotionXCtaGradient
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -151,9 +154,7 @@ fun PhotoEditorRoute(
         if (showExport) showExport = false else { cropMode = false; tool = null }
     }
 
-    Box(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-    ) {
+    MotionXBackdrop(modifier = Modifier.fillMaxSize()) {
         if (state.loading) {
             Column(
                 modifier = Modifier.fillMaxSize(),
@@ -354,20 +355,18 @@ private fun PhotoTopBar(
         IconButton(onClick = onRedo, enabled = canRedo) {
             Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = stringResource(R.string.photo_redo))
         }
-        Surface(
-            onClick = onExport,
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.padding(end = 6.dp),
+        Box(
+            modifier = Modifier
+                .padding(end = 6.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Brush.linearGradient(MotionXCtaGradient))
+                .clickable(onClick = onExport)
+                .padding(horizontal = 13.dp, vertical = 8.dp),
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Rounded.Upload, contentDescription = null, modifier = Modifier.size(15.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Upload, contentDescription = null, modifier = Modifier.size(15.dp), tint = Color.White)
                 Spacer(Modifier.width(5.dp))
-                Text(stringResource(R.string.photo_export), style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.photo_export), style = MaterialTheme.typography.labelMedium, color = Color.White)
             }
         }
     }

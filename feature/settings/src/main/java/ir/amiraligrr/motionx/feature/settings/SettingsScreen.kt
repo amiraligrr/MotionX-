@@ -56,6 +56,7 @@ import ir.amiraligrr.motionx.core.data.AppLanguage
 import ir.amiraligrr.motionx.core.data.ThemeMode
 import ir.amiraligrr.motionx.core.data.isActive
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXAttribution
+import ir.amiraligrr.motionx.core.designsystem.components.MotionXBackdrop
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXChip
 import ir.amiraligrr.motionx.core.designsystem.components.PremiumBadge
 import ir.amiraligrr.motionx.core.model.ExportResolution
@@ -143,6 +144,7 @@ fun SettingsScreen(
         )
     }
 
+    MotionXBackdrop(modifier = Modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
@@ -364,6 +366,7 @@ fun SettingsScreen(
                     .padding(vertical = 14.dp),
             )
         }
+    }
     }
 }
 

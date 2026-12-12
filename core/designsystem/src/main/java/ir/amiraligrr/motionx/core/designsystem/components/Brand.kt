@@ -13,10 +13,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -56,12 +59,18 @@ fun MotionXLogo(
         )
         Text(
             text = "X",
-            fontFamily = SpaceGrotesk,
-            fontWeight = FontWeight.Bold,
-            fontSize = fontSize,
-            letterSpacing = (-fontSize.value * 0.035f).sp,
-            color = monochrome ?: MotionXAccentGradient.first(),
-            lineHeight = fontSize,
+            style = TextStyle(
+                fontFamily = SpaceGrotesk,
+                fontWeight = FontWeight.Bold,
+                fontSize = fontSize,
+                letterSpacing = (-fontSize.value * 0.035f).sp,
+                lineHeight = fontSize,
+                brush = if (monochrome == null) {
+                    Brush.linearGradient(MotionXAccentGradient)
+                } else {
+                    SolidColor(monochrome)
+                },
+            ),
         )
         }
     }

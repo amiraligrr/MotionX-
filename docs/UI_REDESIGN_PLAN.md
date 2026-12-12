@@ -113,7 +113,9 @@ Design principles:
 - Direct-manipulation text on the preview: tap to select, drag to move, pinch or drag
   the corner handle to resize, with the same TextSpec burned into export.
 - Project settings sheet for name, canvas aspect and frame rate.
-- Compact custom bottom navigation and page fades; FlowRow settings chips.
+- Compact floating bottom navigation and page fades; FlowRow settings chips.
+- Premium visual language: gradient X wordmark, aurora surfaces, a fixed dark studio
+  hero in both themes, gradient CTAs, project card elevation and a cyan-glow playhead.
 - Composition building moved off the main thread for smoother edits.
 
 ## Incremental delivery

@@ -64,6 +64,7 @@ import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXChip
+import ir.amiraligrr.motionx.core.designsystem.components.MotionXBackdrop
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXPrimaryButton
 import ir.amiraligrr.motionx.core.designsystem.components.PremiumBadge
 import ir.amiraligrr.motionx.core.designsystem.components.SectionHeader
@@ -112,6 +113,7 @@ fun AiStudioRoute(viewModel: AiStudioViewModel = hiltViewModel()) {
         ),
     )
 
+    MotionXBackdrop(modifier = Modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
@@ -230,6 +232,7 @@ fun AiStudioRoute(viewModel: AiStudioViewModel = hiltViewModel()) {
             )
             Spacer(Modifier.height(8.dp))
         }
+    }
     }
 }
 

@@ -3,6 +3,7 @@ package ir.amiraligrr.motionx.feature.video
 import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ir.amiraligrr.motionx.core.common.Format
+import ir.amiraligrr.motionx.core.designsystem.theme.SpaceGrotesk
 import ir.amiraligrr.motionx.core.model.MotionXProject
 import ir.amiraligrr.motionx.core.model.Track
 import ir.amiraligrr.motionx.core.model.TrackType
@@ -99,7 +101,7 @@ fun EditorTimeline(
     val audioColor = MaterialTheme.colorScheme.secondary
     val textColor = MaterialTheme.colorScheme.tertiary
     val laneColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)
-    val playheadColor = MaterialTheme.colorScheme.onSurface
+    val playheadColor = MaterialTheme.colorScheme.secondary
     val rulerColor = MaterialTheme.colorScheme.onSurfaceVariant
     val selectedColor = MaterialTheme.colorScheme.onSurface
 
@@ -136,6 +138,7 @@ fun EditorTimeline(
                 Format.timecode(positionMs, project.canvas.fps),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontFamily = SpaceGrotesk,
             )
             Spacer(Modifier.width(10.dp))
             IconButton(
@@ -364,15 +367,22 @@ fun EditorTimeline(
 
                     val playheadX = (positionMs.coerceIn(0L, totalMs)) * pxPerMs
                     drawLine(
+                        color = playheadColor.copy(alpha = 0.16f),
+                        start = Offset(playheadX, 0f),
+                        end = Offset(playheadX, size.height),
+                        strokeWidth = 6.dp.toPx(),
+                    )
+                    drawLine(
                         color = playheadColor,
                         start = Offset(playheadX, 0f),
                         end = Offset(playheadX, size.height),
                         strokeWidth = 1.4.dp.toPx(),
                     )
-                    drawCircle(
+                    drawRoundRect(
                         color = playheadColor,
-                        radius = 3.5.dp.toPx(),
-                        center = Offset(playheadX, 2.dp.toPx()),
+                        topLeft = Offset(playheadX - 4.dp.toPx(), 0f),
+                        size = Size(8.dp.toPx(), 5.dp.toPx()),
+                        cornerRadius = CornerRadius(2.dp.toPx()),
                     )
                 }
             }
@@ -396,12 +406,20 @@ private fun TrackHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                val dotColor = when (track.type) {
+                    TrackType.VIDEO -> MaterialTheme.colorScheme.primary
+                    TrackType.AUDIO -> MaterialTheme.colorScheme.secondary
+                    else -> MaterialTheme.colorScheme.tertiary
+                }
+                Box(modifier = Modifier.size(5.dp).background(dotColor, CircleShape))
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
             Row {
                 if (track.type == TrackType.AUDIO) {
                     IconButton(onClick = { onToggleMuted(track.id, !track.muted) }, modifier = Modifier.size(22.dp)) {

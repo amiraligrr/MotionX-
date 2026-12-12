@@ -41,7 +41,10 @@ The first redesign pass is implemented in code:
   composition rebuild. Technical metadata is forced LTR so Persian RTL does not scramble
   resolution/fps/duration strings.
 - Settings chip groups wrap with FlowRow so they no longer overflow on narrow phones.
-- App bottom navigation is a compact custom bar with restrained route fades.
+- Visual language upgraded: gradient wordmark, aurora backdrops, fixed premium hero
+  gradient, gradient primary CTAs, floating glass bottom navigation, project card
+  shadows, cyan playhead glow and a gradient Add action in the editor.
+- App bottom navigation is a compact floating bar with restrained route fades.
 - Preview composition building was moved off the main thread to reduce edit jank.
 
 Still missing from the redesign target: favorites/folders/backup, inline library

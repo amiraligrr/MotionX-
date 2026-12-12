@@ -50,6 +50,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,8 +80,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import ir.amiraligrr.motionx.core.common.Format
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXAttribution
+import ir.amiraligrr.motionx.core.designsystem.components.MotionXBackdrop
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXChip
 import ir.amiraligrr.motionx.core.designsystem.components.NewProjectSheetContent
+import ir.amiraligrr.motionx.core.designsystem.theme.MotionXCtaGradient
 import ir.amiraligrr.motionx.core.model.AspectPreset
 import ir.amiraligrr.motionx.core.model.CanvasSpec
 import ir.amiraligrr.motionx.core.model.ProjectSummary
@@ -238,16 +241,8 @@ fun ProjectsScreen(
             }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.radialGradient(
-                    listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.06f), Color.Transparent),
-                    radius = 850f,
-                )
-            ),
-    ) {
+    MotionXBackdrop(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -293,19 +288,17 @@ fun ProjectsScreen(
                 )
             }
             Box {
-                Surface(
-                    onClick = { newMenu = true },
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Brush.linearGradient(MotionXCtaGradient))
+                        .clickable { newMenu = true }
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
                         Spacer(Modifier.width(4.dp))
-                        Text(stringResource(R.string.projects_new), style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.projects_new), style = MaterialTheme.typography.labelMedium, color = Color.White)
                     }
                 }
                 DropdownMenu(expanded = newMenu, onDismissRequest = { newMenu = false }) {
@@ -333,7 +326,13 @@ fun ProjectsScreen(
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
             singleLine = true,
             textStyle = MaterialTheme.typography.bodySmall,
-            shape = MaterialTheme.shapes.medium,
+            shape = RoundedCornerShape(13.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                focusedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+            ),
         )
         Spacer(Modifier.height(8.dp))
         LazyRow(
@@ -453,6 +452,7 @@ fun ProjectsScreen(
         }
         Spacer(Modifier.height(4.dp))
     }
+    }
 }
 
 @Composable
@@ -493,9 +493,10 @@ private fun ProjectListCard(
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 1.dp,
     ) {
         Row(
             modifier = Modifier.padding(9.dp),
@@ -544,9 +545,10 @@ private fun ProjectGridCard(
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 1.dp,
     ) {
         Column {
             Box {

@@ -7,6 +7,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +57,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -68,10 +72,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import ir.amiraligrr.motionx.core.common.Format
+import ir.amiraligrr.motionx.core.designsystem.components.GradientBadge
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXAttribution
+import ir.amiraligrr.motionx.core.designsystem.components.MotionXBackdrop
+import ir.amiraligrr.motionx.core.designsystem.components.MotionXGradientButton
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXLogo
 import ir.amiraligrr.motionx.core.designsystem.components.NewProjectSheetContent
 import ir.amiraligrr.motionx.core.designsystem.components.PremiumBadge
+import ir.amiraligrr.motionx.core.designsystem.components.StudioIconButton
+import ir.amiraligrr.motionx.core.designsystem.theme.MotionXHeroGradient
 import ir.amiraligrr.motionx.core.model.AspectPreset
 import ir.amiraligrr.motionx.core.model.CanvasSpec
 import ir.amiraligrr.motionx.core.model.ProjectSummary
@@ -171,17 +180,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val accent = MaterialTheme.colorScheme.primary
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .background(
-                Brush.radialGradient(
-                    colors = listOf(accent.copy(alpha = 0.08f), Color.Transparent),
-                    radius = 900f,
-                )
-            ),
-    ) {
+    MotionXBackdrop(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 28.dp),
@@ -200,7 +199,7 @@ fun HomeScreen(
                 }
             }
             item {
-                CreationPanel(
+                StudioHero(
                     isCreating = state.creatingProject,
                     onCreateVideo = onCreateVideo,
                     onCreatePhoto = onCreatePhoto,
@@ -308,31 +307,23 @@ private fun HomeHeader(
             }
             MotionXAttribution(fontSize = 10.sp)
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onSearch) {
-                Icon(
-                    Icons.Rounded.Search,
-                    contentDescription = stringResource(R.string.home_see_all),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(21.dp),
-                )
-            }
-            IconButton(onClick = onOpenPremium) {
-                Icon(
-                    Icons.Rounded.Bolt,
-                    contentDescription = stringResource(R.string.home_open_premium),
-                    tint = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.size(21.dp),
-                )
-            }
-            IconButton(onClick = onOpenSettings) {
-                Icon(
-                    Icons.Rounded.Settings,
-                    contentDescription = stringResource(R.string.home_settings),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            StudioIconButton(
+                icon = Icons.Rounded.Search,
+                contentDescription = stringResource(R.string.home_see_all),
+                onClick = onSearch,
+            )
+            StudioIconButton(
+                icon = Icons.Rounded.Bolt,
+                contentDescription = stringResource(R.string.home_open_premium),
+                tint = MaterialTheme.colorScheme.tertiary,
+                onClick = onOpenPremium,
+            )
+            StudioIconButton(
+                icon = Icons.Rounded.Settings,
+                contentDescription = stringResource(R.string.home_settings),
+                onClick = onOpenSettings,
+            )
         }
     }
 }
@@ -413,6 +404,145 @@ private fun CreationPanel(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun StudioHero(
+    isCreating: Boolean,
+    onCreateVideo: () -> Unit,
+    onCreatePhoto: () -> Unit,
+    onOpenAi: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(26.dp),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.10f)),
+        color = Color.Transparent,
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Brush.linearGradient(MotionXHeroGradient))
+                .padding(20.dp),
+        ) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0xFF8B5CF6).copy(alpha = 0.34f), Color.Transparent),
+                        center = Offset(size.width * 0.88f, size.height * 0.05f),
+                        radius = size.width * 0.65f,
+                    ),
+                    radius = size.width * 0.65f,
+                    center = Offset(size.width * 0.88f, size.height * 0.05f),
+                )
+                val path = Path().apply {
+                    moveTo(size.width * 0.5f, -size.height * 0.1f)
+                    cubicTo(
+                        size.width * 0.72f, size.height * 0.25f,
+                        size.width * 0.55f, size.height * 0.6f,
+                        size.width * 1.05f, size.height * 0.82f,
+                    )
+                }
+                drawPath(path, Color(0xFF22D3EE).copy(alpha = 0.24f), style = Stroke(width = 1.4.dp.toPx()))
+                val path2 = Path().apply {
+                    moveTo(size.width * 0.62f, -size.height * 0.2f)
+                    cubicTo(
+                        size.width * 0.9f, size.height * 0.25f,
+                        size.width * 0.68f, size.height * 0.7f,
+                        size.width * 1.1f, size.height * 0.95f,
+                    )
+                }
+                drawPath(path2, Color.White.copy(alpha = 0.07f), style = Stroke(width = 1.dp.toPx()))
+            }
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    GradientBadge(text = stringResource(R.string.home_studio_label))
+                    if (isCreating) {
+                        CircularProgressIndicator(modifier = Modifier.size(13.dp), strokeWidth = 1.5.dp, color = Color.White)
+                    } else {
+                        Text(
+                            "V0.2",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.44f),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.home_headline),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = Color.White,
+                )
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    stringResource(R.string.home_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.64f),
+                    modifier = Modifier.fillMaxWidth(0.9f),
+                )
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(9.dp),
+                ) {
+                    MotionXGradientButton(
+                        text = stringResource(R.string.home_start),
+                        icon = Icons.Rounded.Add,
+                        onClick = onCreateVideo,
+                    )
+                    HeroAction(
+                        icon = Icons.Rounded.PhotoCamera,
+                        label = stringResource(R.string.home_short_photo),
+                        onClick = onCreatePhoto,
+                    )
+                    if (onOpenAi != null) {
+                        HeroAction(
+                            icon = Icons.Rounded.AutoAwesome,
+                            label = stringResource(R.string.home_short_ai),
+                            onClick = onOpenAi,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(13.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 2.dp, vertical = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.White.copy(alpha = 0.10f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(19.dp))
+        }
+        Spacer(Modifier.height(3.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = Color.White.copy(alpha = 0.72f),
+            maxLines = 1,
+        )
     }
 }
 
