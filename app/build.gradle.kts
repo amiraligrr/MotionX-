@@ -104,6 +104,7 @@ dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:projects"))
     implementation(project(":feature:video"))
+    implementation(project(":feature:three"))
     implementation(project(":feature:photo"))
     implementation(project(":feature:ai"))
     implementation(project(":feature:settings"))
@@ -136,6 +137,7 @@ dependencies {
     androidTestImplementation(project(":engine:video"))
     androidTestImplementation(project(":engine:effects"))
     androidTestImplementation(project(":engine:photo"))
+    androidTestImplementation(project(":engine:three"))
     androidTestImplementation(libs.kotlinx.coroutines.test)
 
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")

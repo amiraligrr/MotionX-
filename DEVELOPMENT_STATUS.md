@@ -150,3 +150,12 @@ for the providers; this must not be represented as a purchasable release.
 4. Add a foreground export service and interruption recovery.
 5. Automated UI tests for the edit → save → reopen → export loop.
 6. Backend + admin (non-blocking for local editing).
+
+
+## 2026-12 3D Studio milestone
+
+- Added `engine:three` + `feature:three`: GLES3 PBR renderer, primitives/3D text, GLB/glTF/OBJ/STL import, 3D asset library (Explore 3D/My Assets with real downloads/caching/previews), PBR material editor, lights/cameras, ordered per-layer effect stack (30+ effects), universal per-parameter keyframes + curve editor, genuine temporal position/rotational motion blur, preview quality controller (Home + editor, persisted, Auto adaptive), independent PNG/JPEG/MP4 export.
+- Main screen now includes Preview Quality section; Home has a 3D Studio entry; Projects library lists 3D projects and opens the 3D editor.
+- App launcher/adaptive icons and web favicon/OG icons replaced with the new neon purple icon.
+- Verified: JVM tests (`:core:model:test`, `:engine:three:testDebugUnitTest`), instrumentation (`ThreeStudioExportTest`: 33 effect shaders no GL errors, rotational/position motion blur pixel-difference tests, preview quality workload, PNG + MP4 export verification).
+- Known limits: mesh vertex/edge/face editing, extrusion/bevel/booleans not implemented; FBX unsupported; depth of field not rendered; area lights approximated.

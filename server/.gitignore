@@ -1,0 +1,8 @@
+includes/config.php
+*.log
+.env
+.admin-credentials.txt
+uploads/
+
+.local-admin.txt
+includes/config.php

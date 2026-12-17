@@ -78,6 +78,8 @@ import ir.amiraligrr.motionx.feature.home.HomeRoute
 import ir.amiraligrr.motionx.feature.photo.PhotoEditorRoute
 import ir.amiraligrr.motionx.feature.projects.ProjectsRoute
 import ir.amiraligrr.motionx.feature.settings.SettingsRoute
+import ir.amiraligrr.motionx.feature.three.ThreeEditorRoute
+import ir.amiraligrr.motionx.feature.three.ThreeStudioRoute
 import ir.amiraligrr.motionx.feature.video.VideoEditorRoute
 
 @Composable
@@ -103,9 +105,12 @@ object Routes {
     const val PREMIUM = "premium"
     const val VIDEO_EDITOR = "video_editor/{projectId}"
     const val PHOTO_EDITOR = "photo_editor/{projectId}"
+    const val THREE_STUDIO = "three_studio"
+    const val THREE_EDITOR = "three_editor/{projectId}"
 
     fun videoEditor(id: String) = "video_editor/$id"
     fun photoEditor(id: String) = "photo_editor/$id"
+    fun threeEditor(id: String) = "three_editor/$id"
 }
 
 private val topLevelRoutes = setOf(
@@ -159,12 +164,14 @@ fun MotionXApp(viewModel: AppViewModel = hiltViewModel()) {
                             when (type) {
                                 ProjectType.VIDEO -> navController.navigate(Routes.videoEditor(id))
                                 ProjectType.PHOTO -> navController.navigate(Routes.photoEditor(id))
+                                ProjectType.THREE_D -> navController.navigate(Routes.threeEditor(id))
                                 ProjectType.DESIGN -> Unit
                             }
                         },
                         onOpenEditor = { id -> navController.navigate(Routes.videoEditor(id)) },
                         onOpenPhotoEditor = { projectId, _ -> navController.navigate(Routes.photoEditor(projectId)) },
                         onOpenAi = { navController.navigateTopLevel(Routes.AI_STUDIO) },
+                        onOpenThree = { navController.navigate(Routes.THREE_STUDIO) },
                         onOpenDesign = null,
                         onOpenPremium = { navController.navigate(Routes.PREMIUM) },
                         onOpenSettings = { navController.navigate(Routes.SETTINGS) },
@@ -175,8 +182,12 @@ fun MotionXApp(viewModel: AppViewModel = hiltViewModel()) {
                     ProjectsRoute(
                         initialType = ProjectType.VIDEO,
                         onOpenProject = { id, type ->
-                            if (type == ProjectType.VIDEO) navController.navigate(Routes.videoEditor(id))
-                            else navController.navigate(Routes.photoEditor(id))
+                            when (type) {
+                                ProjectType.VIDEO -> navController.navigate(Routes.videoEditor(id))
+                                ProjectType.PHOTO -> navController.navigate(Routes.photoEditor(id))
+                                ProjectType.THREE_D -> navController.navigate(Routes.threeEditor(id))
+                                ProjectType.DESIGN -> Unit
+                            }
                         },
                     )
                 }
@@ -184,8 +195,12 @@ fun MotionXApp(viewModel: AppViewModel = hiltViewModel()) {
                     ProjectsRoute(
                         initialType = ProjectType.PHOTO,
                         onOpenProject = { id, type ->
-                            if (type == ProjectType.VIDEO) navController.navigate(Routes.videoEditor(id))
-                            else navController.navigate(Routes.photoEditor(id))
+                            when (type) {
+                                ProjectType.VIDEO -> navController.navigate(Routes.videoEditor(id))
+                                ProjectType.PHOTO -> navController.navigate(Routes.photoEditor(id))
+                                ProjectType.THREE_D -> navController.navigate(Routes.threeEditor(id))
+                                ProjectType.DESIGN -> Unit
+                            }
                         },
                     )
                 }
@@ -199,6 +214,7 @@ fun MotionXApp(viewModel: AppViewModel = hiltViewModel()) {
                             when (type) {
                                 ProjectType.VIDEO -> navController.navigate(Routes.videoEditor(id))
                                 ProjectType.PHOTO -> navController.navigate(Routes.photoEditor(id))
+                                ProjectType.THREE_D -> navController.navigate(Routes.threeEditor(id))
                                 ProjectType.DESIGN -> Unit
                             }
                         },
@@ -233,6 +249,23 @@ fun MotionXApp(viewModel: AppViewModel = hiltViewModel()) {
                 ) { entry ->
                     val projectId = entry.arguments?.getString("projectId").orEmpty()
                     PhotoEditorRoute(
+                        projectId = projectId,
+                        onBack = { navController.popBackStack() },
+                        onOpenPremium = { navController.navigate(Routes.PREMIUM) },
+                    )
+                }
+                composable(Routes.THREE_STUDIO) {
+                    ThreeStudioRoute(
+                        onBack = { navController.popBackStack() },
+                        onOpenProject = { id -> navController.navigate(Routes.threeEditor(id)) },
+                    )
+                }
+                composable(
+                    route = Routes.THREE_EDITOR,
+                    arguments = listOf(navArgument("projectId") { type = NavType.StringType }),
+                ) { entry ->
+                    val projectId = entry.arguments?.getString("projectId").orEmpty()
+                    ThreeEditorRoute(
                         projectId = projectId,
                         onBack = { navController.popBackStack() },
                         onOpenPremium = { navController.navigate(Routes.PREMIUM) },
@@ -319,14 +352,15 @@ private fun BottomBarItem(
         if (selected) 1f else 0.94f,
         label = "navScale",
     )
+    val itemBackground by androidx.compose.animation.animateColorAsState(
+        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent,
+        label = "navItemBackground",
+    )
     Column(
         modifier = modifier
             .fillMaxHeight()
             .clip(RoundedCornerShape(17.dp))
-            .background(
-                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                else Color.Transparent
-            )
+            .background(itemBackground)
             .clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

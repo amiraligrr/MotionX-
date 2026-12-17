@@ -511,6 +511,7 @@ private fun EditorTopBar(
                     meta,
                     style = MaterialTheme.typography.labelSmall.copy(
                         textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+                        fontFamily = SpaceGrotesk,
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -1320,7 +1321,7 @@ private fun ExportSheet(
                 Text(errorText(export.message), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MotionXChip(text = stringResource(R.string.retry), onClick = { onExport(VideoExportOptions(resolution, fps, 0, codec, !isPremium)) })
+                    MotionXChip(text = stringResource(R.string.retry), onClick = { onExport(VideoExportOptions(resolution, fps, 0, codec)) })
                     MotionXChip(text = stringResource(R.string.export_close), onClick = onDismiss)
                 }
             }
@@ -1362,22 +1363,6 @@ private fun ExportSheet(
                     )
                 }
                 Spacer(Modifier.height(10.dp))
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = if (isPremium) MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f)
-                    else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.1f),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        stringResource(
-                            if (isPremium) R.string.export_watermark_removed
-                            else R.string.export_watermark_added
-                        ),
-                        modifier = Modifier.padding(10.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isPremium) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary,
-                    )
-                }
                 val durationMs = project?.let { TimelineEngine.durationMs(it) } ?: 0L
                 if (durationMs > 0) {
                     val mbps = when (resolution) {
@@ -1406,7 +1391,6 @@ private fun ExportSheet(
                                 fps = fps,
                                 bitrate = 0,
                                 codec = codec,
-                                includeWatermark = !isPremium,
                             )
                         )
                     },

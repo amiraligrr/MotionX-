@@ -308,8 +308,10 @@ object TimelineEngine {
             tracks = project.tracks.map { t -> t.copy(clips = t.clips.filterNot { it.assetId == assetId }) },
         )
 
-    fun durationMs(project: MotionXProject): Long =
-        project.tracks.flatMap { it.clips }.maxOfOrNull { it.endMs } ?: 0L
+    fun durationMs(project: MotionXProject): Long {
+        val sceneDuration = project.scene3d?.durationMs ?: 0L
+        return max(project.tracks.flatMap { it.clips }.maxOfOrNull { it.endMs } ?: 0L, sceneDuration)
+    }
 
     fun videoClips(project: MotionXProject): List<TimelineClip> =
         project.tracks.firstOrNull { it.type == TrackType.VIDEO }?.clips?.sortedBy { it.startMs } ?: emptyList()

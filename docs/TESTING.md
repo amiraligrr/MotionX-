@@ -66,3 +66,19 @@ This test **passed** on the Medium_Phone API 37 emulator on 2026-12-11.
 At minimum: API 26/28 legacy storage, API 33+ granular media permissions, Android 14/15/16,
 low-RAM 3 GB devices, devices with H.264-only encoders, portrait/landscape tablets,
 Persian RTL and English LTR configurations.
+
+
+## 3D Studio tests (added)
+
+JVM unit tests:
+
+- `core:model` `Scene3DTest` — scene defaults, transform/material animation interpolation, independent effect parameter tracks, effect stack reorder/copy/reset, effect catalog coverage (≥30 effects, all families, unique parameter keys), project JSON round trip with scene3d, duplicate/group/ungroup/parent safety, preview quality budget reduction across presets, export-quality independence, Auto adaptive controller downgrade/recovery/hysteresis.
+- `engine:three` `ThreeEngineTest` — matrix inverse/normal matrix, orbit camera & ray picking, every primitive mesh valid + Loop subdivision refinement, OBJ/STL/binary+ASCII/GLB parser tests (geometry, baked node transform, material, embedded texture bytes), FBX rejected, temporal motion-blur sample transforms differ and honour per-object flags, effect evaluation on multiple objects, parent world matrix composition and camera FOV animation.
+
+Instrumentation (`app` `ThreeStudioExportTest`, run on Medium_Phone API 37 emulator):
+
+- Every catalog effect shader compiles/links and renders on GLES 3 with `GL_NO_ERROR` (33 effects).
+- Rotational motion blur changes a rotating object's rendered pixels while disabling rotational blur returns to the baseline; position blur likewise — proving real temporal sampling, not ordinary linear blur.
+- Preview quality presets change actual internal render size, motion-blur samples and workload score.
+- PNG frame export writes a valid 192×108 PNG.
+- MP4 video export writes a valid H.264 file verified with `MediaMetadataRetriever` (160×96, positive duration).

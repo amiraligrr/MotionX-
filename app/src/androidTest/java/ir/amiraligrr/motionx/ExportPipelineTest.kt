@@ -28,7 +28,7 @@ import java.io.FileOutputStream
 class ExportPipelineTest {
 
     @Test
-    fun exportsCompositionWithTextGlowAndWatermark(): Unit = runBlocking {
+    fun exportsCompositionWithTextAndGlowWithoutWatermark(): Unit = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val testAssets = InstrumentationRegistry.getInstrumentation().context.assets
         val video = File(context.cacheDir, "pipeline_test.mp4")
@@ -60,9 +60,7 @@ class ExportPipelineTest {
                 fps = 30,
                 bitrate = 0,
                 codec = VideoCodec.H264,
-                includeWatermark = true,
             ),
-            includeWatermark = true,
             outputFile = output,
         ) { }
 

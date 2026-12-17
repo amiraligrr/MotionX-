@@ -180,7 +180,7 @@ class VideoEditorViewModel @Inject constructor(
         }
         viewModelScope.launch {
             val composition = withContext(io) {
-                CompositionFactory.build(appContext, project, includeWatermark = !premium, includeText = false)
+                CompositionFactory.build(appContext, project, includeText = false)
             }
             preview?.setComposition(composition)
         }
@@ -521,7 +521,7 @@ class VideoEditorViewModel @Inject constructor(
             val position = preview?.currentPositionMs() ?: 0L
             val controller = preview ?: return@launch
             val composition = withContext(io) {
-                CompositionFactory.build(appContext, project, includeWatermark = !premium, includeText = false)
+                CompositionFactory.build(appContext, project, includeText = false)
             }
             controller.setComposition(composition)
             if (wasPlaying) controller.play()
@@ -549,8 +549,7 @@ class VideoEditorViewModel @Inject constructor(
             runCatching {
                 exporter.export(
                     project = project,
-                    options = options.copy(includeWatermark = !premium),
-                    includeWatermark = !premium,
+                    options = options,
                     outputFile = output,
                     onProgress = { progress ->
                         _state.update { it.copy(export = ExportUiState.Exporting(progress)) }
@@ -604,7 +603,6 @@ class VideoEditorViewModel @Inject constructor(
             resolution = ExportResolution.P1080,
             fps = project?.canvas?.fps?.coerceIn(24, 60) ?: 30,
             codec = codec,
-            includeWatermark = !premium,
         )
     }
 

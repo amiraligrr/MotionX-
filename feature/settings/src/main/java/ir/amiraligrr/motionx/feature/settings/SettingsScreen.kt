@@ -61,7 +61,6 @@ import ir.amiraligrr.motionx.core.designsystem.components.MotionXChip
 import ir.amiraligrr.motionx.core.designsystem.components.PremiumBadge
 import ir.amiraligrr.motionx.core.model.ExportResolution
 import ir.amiraligrr.motionx.core.model.VideoCodec
-import ir.amiraligrr.motionx.core.model.WatermarkCorner
 
 @Composable
 fun SettingsRoute(
@@ -79,7 +78,6 @@ fun SettingsRoute(
             viewModel.setLanguage(language)
             applyLanguage(context, language)
         },
-        onWatermarkCorner = viewModel::setWatermarkCorner,
         onAutoSave = viewModel::setAutoSave,
         onExportDefaults = viewModel::setExportDefaults,
         onAiConsent = viewModel::setAiConsent,
@@ -105,7 +103,6 @@ fun SettingsScreen(
     state: SettingsUiState,
     onTheme: (ThemeMode) -> Unit,
     onLanguage: (AppLanguage) -> Unit,
-    onWatermarkCorner: (WatermarkCorner) -> Unit,
     onAutoSave: (Boolean) -> Unit,
     onExportDefaults: (ExportResolution, Int, VideoCodec) -> Unit,
     onAiConsent: (Boolean) -> Unit,
@@ -196,29 +193,6 @@ fun SettingsScreen(
         }
         item {
             SettingsCard(stringResource(R.string.settings_editing)) {
-                SettingLabel(stringResource(R.string.settings_watermark))
-                Text(
-                    stringResource(R.string.settings_watermark_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 6.dp),
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    WatermarkCorner.entries.forEach { corner ->
-                        MotionXChip(
-                            text = stringResource(
-                                when (corner) {
-                                    WatermarkCorner.TOP_START -> R.string.settings_corner_top_start
-                                    WatermarkCorner.TOP_END -> R.string.settings_corner_top_end
-                                    WatermarkCorner.BOTTOM_START -> R.string.settings_corner_bottom_start
-                                    WatermarkCorner.BOTTOM_END -> R.string.settings_corner_bottom_end
-                                }
-                            ),
-                            selected = state.settings.watermarkCorner == corner,
-                            onClick = { onWatermarkCorner(corner) },
-                        )
-                    }
-                }
                 Spacer(Modifier.height(12.dp))
                 SettingToggle(
                     title = stringResource(R.string.settings_autosave),

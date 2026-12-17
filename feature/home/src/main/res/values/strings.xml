@@ -42,4 +42,7 @@
     <string name="home_short_ai">AI</string>
     <string name="home_dismiss">Dismiss</string>
     <string name="home_start">Start creating</string>
+    <string name="home_short_3d">3D</string>
+    <string name="home_preview_quality_title">Preview Quality</string>
+    <string name="home_preview_quality_sub">Control 3D preview resolution, effects and performance before opening the studio.</string>
 </resources>

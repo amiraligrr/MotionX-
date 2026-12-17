@@ -33,4 +33,5 @@
     <string name="projects_new_project_title">پروژه ویدیویی جدید</string>
     <string name="projects_modified">%1$s</string>
     <string name="projects_no_results">پروژه‌ای با این جست‌وجو پیدا نشد.</string>
+    <string name="projects_3d">سه‌بعدی</string>
 </resources>

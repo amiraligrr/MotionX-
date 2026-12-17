@@ -29,13 +29,11 @@ object CompositionFactory {
         val width: Int,
         val height: Int,
         val fps: Int,
-        val includeWatermark: Boolean,
     )
 
     fun build(
         context: Context,
         project: MotionXProject,
-        includeWatermark: Boolean,
         target: ExportTarget? = null,
         includeText: Boolean = true,
     ): Composition {
@@ -82,8 +80,6 @@ object CompositionFactory {
         val compositionEffects = mutableListOf<Effect>()
         val global = Media3Effects.compositionEffects(
             project = project,
-            showWatermark = includeWatermark,
-            watermarkCorner = project.watermark,
             includeText = includeText,
         )
         compositionEffects += global.videoEffects

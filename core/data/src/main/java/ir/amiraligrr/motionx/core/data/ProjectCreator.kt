@@ -7,15 +7,23 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.amiraligrr.motionx.core.common.IoDispatcher
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Shader
 import ir.amiraligrr.motionx.core.model.AssetKind
 import ir.amiraligrr.motionx.core.model.CanvasSpec
 import ir.amiraligrr.motionx.core.model.MotionXProject
 import ir.amiraligrr.motionx.core.model.ProjectType
+import ir.amiraligrr.motionx.core.model.Scene3DFactory
 import ir.amiraligrr.motionx.core.model.TimelineEngine
 import ir.amiraligrr.motionx.core.storage.MediaProbe
 import ir.amiraligrr.motionx.core.storage.ProjectFiles
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -86,7 +94,86 @@ class ProjectCreator @Inject constructor(
         return saved to asset.id
     }
 
+    /** Creates a 3D studio project with a real editable starter scene. */
+    suspend fun createThreeDProject(
+        title: String,
+        canvas: CanvasSpec = CanvasSpec(1920, 1080, 30),
+    ): MotionXProject {
+        val prepared = TimelineEngine.newProject(
+            title = title.trim().ifBlank { "Untitled 3D" },
+            type = ProjectType.THREE_D,
+            canvas = canvas.copy(fps = canvas.fps.coerceIn(1, 120)),
+        ).copy(scene3d = Scene3DFactory.defaultScene())
+        var saved = projectRepository.save(prepared)
+        val thumbnail = withContext(io) { generateThreeDThumbnail(saved) }
+        if (thumbnail != null) {
+            projectRepository.setThumbnail(saved.id, thumbnail)
+            saved = saved.copy(thumbnailPath = thumbnail)
+        }
+        return saved
+    }
+
+    private val attemptedThumbnails = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /** Generates a missing thumbnail once for projects imported by an older build. */
+    suspend fun ensureThumbnail(projectId: String): String? {
+        if (!attemptedThumbnails.add(projectId)) return null
+        val project = projectRepository.get(projectId) ?: return null
+        if (!project.thumbnailPath.isNullOrBlank()) return project.thumbnailPath
+        val path = withContext(io) { generateThumbnail(project) }
+        if (path != null) projectRepository.setThumbnail(projectId, path)
+        return path
+    }
+
+    private suspend fun generateThreeDThumbnail(project: MotionXProject): String? = runCatching {
+        val width = 480
+        val height = 270
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val bg = Paint().apply {
+            shader = LinearGradient(
+                0f, 0f, width.toFloat(), height.toFloat(),
+                intArrayOf(Color.rgb(18, 20, 42), Color.rgb(12, 18, 32), Color.rgb(6, 8, 16)),
+                null, Shader.TileMode.CLAMP,
+            )
+        }
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), bg)
+        val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(60, 139, 92, 246); style = Paint.Style.FILL }
+        canvas.drawCircle(width * 0.28f, height * 0.35f, 120f, glow)
+        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(34, 211, 238); style = Paint.Style.STROKE; strokeWidth = 4f; strokeJoin = Paint.Join.ROUND
+        }
+        val cx = width * 0.28f; val cy = height * 0.52f; val s = 62f
+        val top = floatArrayOf(cx, cy - s)
+        val right = floatArrayOf(cx + s * 0.86f, cy - s * 0.5f)
+        val left = floatArrayOf(cx - s * 0.86f, cy - s * 0.5f)
+        val mid = floatArrayOf(cx, cy)
+        val bottom = floatArrayOf(cx, cy + s)
+        val br = floatArrayOf(cx + s * 0.86f, cy + s * 0.5f)
+        val bl = floatArrayOf(cx - s * 0.86f, cy + s * 0.5f)
+        val path = Path().apply {
+            moveTo(top[0], top[1]); lineTo(right[0], right[1]); lineTo(br[0], br[1]); lineTo(bottom[0], bottom[1])
+            lineTo(bl[0], bl[1]); lineTo(left[0], left[1]); close()
+            moveTo(left[0], left[1]); lineTo(mid[0], mid[1]); lineTo(right[0], right[1])
+            moveTo(mid[0], mid[1]); lineTo(bottom[0], bottom[1])
+        }
+        canvas.drawPath(path, line)
+        val violet = Paint(line).apply { color = Color.rgb(155, 108, 255) }
+        canvas.drawLine(mid[0], mid[1], right[0], right[1], violet)
+        canvas.drawLine(mid[0], mid[1], left[0], left[1], violet)
+        val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE; textSize = 34f; typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+        }
+        canvas.drawText("3D STUDIO", width * 0.52f, height * 0.5f, text)
+        val sub = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(146, 156, 175); textSize = 18f }
+        canvas.drawText("PBR · Effects · Motion Blur", width * 0.52f, height * 0.5f + 30f, sub)
+        val pathOut = projectFiles.saveThumbnail(project.id, bitmap)
+        bitmap.recycle()
+        pathOut
+    }.getOrNull()
+
     private suspend fun generateThumbnail(project: MotionXProject): String? {
+        if (project.type == ProjectType.THREE_D) return generateThreeDThumbnail(project)
         val asset = project.assets.firstOrNull() ?: return null
         return runCatching {
             val bitmap = when (asset.kind) {

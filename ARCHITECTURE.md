@@ -25,6 +25,10 @@ app
  ├── engine:effects    Effect catalog, keyframes, GLSL effects, text/watermark overlays
  ├── engine:video      Media3 Composition factory, preview controller, Transformer exporter
  ├── engine:photo      Sampled decode, CPU render pipeline, photo filters/exporter
+ ├── engine:three      OpenGL ES 3 3D renderer, PBR/effect shaders, pure math/mesh/model parsers,
+ │                     preview quality budget, offscreen EGL export, 3D asset catalog
+ ├── feature:three     3D Studio editor UI, timeline/curve editor, effect/material panels,
+ │                     asset library, ThreeEditorViewModel
  └── feature/*         Compose screens + Hilt ViewModels
       integrations/*   Billing and ads boundaries (next milestone)
 ```
@@ -144,3 +148,13 @@ indicator.
 - Thumbnails and exports stream to disk; effects are GPU shaders where possible.
 - Bounded undo history; Room/DataStore work runs off the main thread.
 - Export checks free space and device encoder support before starting.
+
+
+## 11. 3D Studio subsystem
+
+- `MotionXProject.scene3d: Scene3DDocument?` (schema v1, serialized with the project JSON) stores objects, hierarchy, transforms, per-channel animation (`Map<String, List<Keyframe>>`), primitive/text/light/camera data, ordered `EffectInstance` stacks, PBR materials with texture URIs and animation tracks, motion-blur settings and imported `ModelAsset3D` references. `ProjectType.THREE_D` identifies 3D projects.
+- `core:model` owns pure scene editing/evaluation (`Scene3DEngine`, `SceneEvaluator` inputs, `Effect3DCatalog`, `Material3DPresets`, `PreviewQualitySettings`, `RenderBudgetCalculator`, `AdaptivePreviewController`), keeping preview and export on identical keyframe math.
+- `engine:three` contains pure-Kotlin math (`Mat4`, `OrbitCamera`, `Picking`), procedural mesh builders with Loop subdivision, GLB/glTF/OBJ/STL parsers, the GLES 3.0 renderer and shaders, `SceneSurfaceView` (Auto quality controller + real FPS/heap stats published to `PreviewRuntime`), and `SceneExporter` (offscreen EGL frame render; MediaCodec/MediaMuxer MP4). FBX import throws a clear unsupported-format error.
+- Rendering pipeline: background sky/floor-grid shader → shadow map (directional or spot, PCF) → plain objects PBR pass → objects with enabled effects rendered to an isolated premultiplied layer, processed through their ordered effect chain, then composited → particles → temporal motion-blur accumulation (multi-sample shutter offsets with per-object position/rotation/scale flags) → SSAO → FXAA/display. Preview quality selects resolution scale, supersampling, shadow/PCF, AO, reflection/lighting paths, effect sample budget and motion-blur sample count. Export always uses `PreviewQualityPresets.exportQuality()` (full resolution, 4096 texture limit, max shadow, 8 motion-blur samples, max effects) regardless of preview settings.
+- Asset library downloads from `ThreeAssetCatalog` (Khronos glTF Sample Assets URLs + license/attribution), caches local files, extracts embedded textures on import and stores My Assets + favourites + custom presets in `filesDir/three_library.json`.
+- Preview Quality preferences persist in DataStore (`preview_quality_3d`) and are visible on Home and in the editor. `PreviewRuntime` holds last real measured stats; nothing is fabricated.

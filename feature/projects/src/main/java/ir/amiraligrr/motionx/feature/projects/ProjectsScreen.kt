@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.DashboardCustomize
+import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.GridView
@@ -84,6 +85,7 @@ import ir.amiraligrr.motionx.core.designsystem.components.MotionXBackdrop
 import ir.amiraligrr.motionx.core.designsystem.components.MotionXChip
 import ir.amiraligrr.motionx.core.designsystem.components.NewProjectSheetContent
 import ir.amiraligrr.motionx.core.designsystem.theme.MotionXCtaGradient
+import ir.amiraligrr.motionx.core.designsystem.theme.SpaceGrotesk
 import ir.amiraligrr.motionx.core.model.AspectPreset
 import ir.amiraligrr.motionx.core.model.CanvasSpec
 import ir.amiraligrr.motionx.core.model.ProjectSummary
@@ -346,13 +348,14 @@ fun ProjectsScreen(
                     onClick = { onFilter(null) },
                 )
             }
-            items(listOf(ProjectType.VIDEO, ProjectType.PHOTO, ProjectType.DESIGN)) { type ->
+            items(listOf(ProjectType.VIDEO, ProjectType.PHOTO, ProjectType.DESIGN, ProjectType.THREE_D)) { type ->
                 MotionXChip(
                     text = stringResource(
                         when (type) {
                             ProjectType.VIDEO -> R.string.projects_video
                             ProjectType.PHOTO -> R.string.projects_photo
                             ProjectType.DESIGN -> R.string.projects_design
+                            ProjectType.THREE_D -> R.string.projects_3d
                         }
                     ),
                     selected = state.filter == type,
@@ -514,7 +517,10 @@ private fun ProjectListCard(
                 )
                 Text(
                     projectMeta(project),
-                    style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Ltr),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        textDirection = TextDirection.Ltr,
+                        fontFamily = SpaceGrotesk,
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
@@ -556,6 +562,31 @@ private fun ProjectGridCard(
                     project = project,
                     modifier = Modifier.fillMaxWidth().height(96.dp),
                 )
+                val typeAccent = when (project.type) {
+                    ProjectType.VIDEO -> MaterialTheme.colorScheme.primary
+                    ProjectType.PHOTO -> MaterialTheme.colorScheme.secondary
+                    ProjectType.DESIGN -> MaterialTheme.colorScheme.tertiary
+                    ProjectType.THREE_D -> Color(0xFF22D3EE)
+                }
+                Surface(
+                    modifier = Modifier.align(Alignment.TopStart).padding(5.dp),
+                    shape = RoundedCornerShape(5.dp),
+                    color = Color.Black.copy(alpha = 0.52f),
+                ) {
+                    Text(
+                        stringResource(
+                            when (project.type) {
+                                ProjectType.VIDEO -> R.string.projects_video
+                                ProjectType.PHOTO -> R.string.projects_photo
+                                ProjectType.DESIGN -> R.string.projects_design
+                                ProjectType.THREE_D -> R.string.projects_3d
+                            }
+                        ),
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
+                        color = typeAccent,
+                    )
+                }
                 if (project.durationMs > 0 && project.type == ProjectType.VIDEO) {
                     Surface(
                         modifier = Modifier.align(Alignment.BottomEnd).padding(5.dp),
@@ -585,7 +616,10 @@ private fun ProjectGridCard(
                     Text(
                         if (project.type == ProjectType.PHOTO) "${project.canvasWidth}×${project.canvasHeight}"
                         else "${project.canvasWidth}×${project.canvasHeight} · ${project.fps}fps",
-                        style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Ltr),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            textDirection = TextDirection.Ltr,
+                            fontFamily = SpaceGrotesk,
+                        ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                     )
@@ -608,6 +642,7 @@ private fun ProjectThumbnail(project: ProjectSummary, modifier: Modifier = Modif
         ProjectType.VIDEO -> MaterialTheme.colorScheme.primary
         ProjectType.PHOTO -> MaterialTheme.colorScheme.secondary
         ProjectType.DESIGN -> MaterialTheme.colorScheme.tertiary
+        ProjectType.THREE_D -> Color(0xFF22D3EE)
     }
     Box(
         modifier = modifier
@@ -741,4 +776,5 @@ private fun iconFor(type: ProjectType): ImageVector = when (type) {
     ProjectType.VIDEO -> Icons.Rounded.Movie
     ProjectType.PHOTO -> Icons.Rounded.PhotoCamera
     ProjectType.DESIGN -> Icons.Rounded.DashboardCustomize
+    ProjectType.THREE_D -> Icons.Rounded.ViewInAr
 }

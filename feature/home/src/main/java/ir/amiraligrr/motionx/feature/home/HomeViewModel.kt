@@ -10,6 +10,9 @@ import ir.amiraligrr.motionx.core.data.ProjectCreator
 import ir.amiraligrr.motionx.core.data.ProjectRepository
 import ir.amiraligrr.motionx.core.data.SettingsRepository
 import ir.amiraligrr.motionx.core.data.isActive
+import ir.amiraligrr.motionx.core.model.PreviewQualitySettings
+import ir.amiraligrr.motionx.core.model.PreviewRuntime
+import ir.amiraligrr.motionx.core.model.PreviewRuntimeStats
 import ir.amiraligrr.motionx.core.model.ProjectSummary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,6 +27,9 @@ data class HomeUiState(
     val isPremium: Boolean = false,
     val settings: AppSettings = AppSettings(),
     val creatingProject: Boolean = false,
+    val loadingProjects: Boolean = true,
+    val previewQuality: PreviewQualitySettings = PreviewQualitySettings(),
+    val previewStats: PreviewRuntimeStats? = null,
     val error: String? = null,
 )
 
@@ -32,7 +38,7 @@ class HomeViewModel @Inject constructor(
     private val projectRepository: ProjectRepository,
     private val projectCreator: ProjectCreator,
     entitlementRepository: EntitlementRepository,
-    settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
     private val local = MutableStateFlow(LocalState())
@@ -41,13 +47,17 @@ class HomeViewModel @Inject constructor(
         projectRepository.observeRecent(8),
         entitlementRepository.premiumState,
         settingsRepository.settings,
+        PreviewRuntime.stats,
         local,
-    ) { projects, premium, settings, localState ->
+    ) { projects, premium, settings, stats, localState ->
         HomeUiState(
             recentProjects = projects,
             isPremium = premium.isActive(),
             settings = settings,
             creatingProject = localState.creating,
+            loadingProjects = false,
+            previewQuality = settings.previewQuality,
+            previewStats = stats,
             error = localState.error,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
@@ -103,6 +113,12 @@ class HomeViewModel @Inject constructor(
 
     fun clearError() {
         local.value = local.value.copy(error = null)
+    }
+
+    fun setPreviewQuality(settings: PreviewQualitySettings) {
+        viewModelScope.launch {
+            settingsRepository.setPreviewQuality(settings.sanitized())
+        }
     }
 
     private data class LocalState(

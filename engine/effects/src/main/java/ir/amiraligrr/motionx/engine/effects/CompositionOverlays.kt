@@ -18,15 +18,15 @@ import ir.amiraligrr.motionx.core.model.TextAlignment
 import ir.amiraligrr.motionx.core.model.TextAnimation
 import ir.amiraligrr.motionx.core.model.TextSpec
 import ir.amiraligrr.motionx.core.model.TimelineEngine
-import ir.amiraligrr.motionx.core.model.WatermarkCorner
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Text and watermark are rendered into full-composition transparent bitmaps. This
+ * User text layers are rendered into full-composition transparent bitmaps. This
  * keeps placement identical between CompositionPlayer preview and Transformer
  * export and supports Persian shaping through Android's text stack.
+ * MotionX never adds a watermark to any preview or export.
  */
 object CompositionOverlays {
 
@@ -45,15 +45,6 @@ object CompositionOverlays {
         }
     }
 
-    fun watermarkOverlay(
-        width: Int,
-        height: Int,
-        corner: WatermarkCorner,
-    ): TextureOverlay = MotionXWatermarkOverlay(
-        width = width.coerceIn(360, 1440),
-        height = height.coerceIn(360, 2560),
-        corner = corner,
-    )
 }
 
 internal class MotionXTextOverlay(
@@ -192,66 +183,6 @@ internal class MotionXTextOverlay(
         }
         layout.draw(canvas)
         canvas.restore()
-        return bitmap
-    }
-}
-
-internal class MotionXWatermarkOverlay(
-    private val width: Int,
-    private val height: Int,
-    private val corner: WatermarkCorner,
-) : BitmapOverlay() {
-
-    private val bitmap: Bitmap by lazy { renderWatermark() }
-
-    override fun getBitmap(presentationTimeUs: Long): Bitmap = bitmap
-
-    override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings =
-        OverlaySettings.Builder()
-            .setAlphaScale(0.78f)
-            .setBackgroundFrameAnchor(0f, 0f)
-            .setOverlayFrameAnchor(0f, 0f)
-            .setScale(1f, 1f)
-            .build()
-
-    private fun renderWatermark(): Bitmap {
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val textSize = (width * 0.024f).coerceAtLeast(12f)
-        val word = "MOTION"
-        val xLetter = "X"
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.textSize = textSize
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            letterSpacing = 0.02f
-        }
-        val wordWidth = paint.measureText(word)
-        val xWidth = paint.measureText(xLetter)
-        val totalWidth = wordWidth + xWidth
-        val margin = width * 0.045f
-        val baseline = when (corner) {
-            WatermarkCorner.TOP_START, WatermarkCorner.TOP_END -> margin + textSize
-            WatermarkCorner.BOTTOM_START, WatermarkCorner.BOTTOM_END -> height - margin
-        }
-        val startX = when (corner) {
-            WatermarkCorner.TOP_START, WatermarkCorner.BOTTOM_START -> margin
-            WatermarkCorner.TOP_END, WatermarkCorner.BOTTOM_END -> width - margin - totalWidth
-        }
-        // Thin accent rule above the wordmark for a recognisable, restrained mark.
-        val ruleY = if (corner == WatermarkCorner.TOP_START || corner == WatermarkCorner.TOP_END) {
-            baseline - textSize * 1.3f
-        } else {
-            baseline - textSize * 1.45f
-        }
-        val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(150, 34, 211, 238)
-            strokeWidth = textSize * 0.055f
-        }
-        canvas.drawLine(startX, ruleY, startX + totalWidth, ruleY, rule)
-        paint.color = Color.argb(210, 255, 255, 255)
-        canvas.drawText(word, startX, baseline, paint)
-        paint.color = Color.argb(225, 139, 92, 246)
-        canvas.drawText(xLetter, startX + wordWidth, baseline, paint)
         return bitmap
     }
 }

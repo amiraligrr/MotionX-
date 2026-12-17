@@ -47,6 +47,16 @@ class ProjectsViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProjectsUiState())
 
+    init {
+        viewModelScope.launch {
+            repository.observeAll().collect { projects ->
+                projects.filter { it.thumbnailPath.isNullOrBlank() }
+                    .take(4)
+                    .forEach { project -> creator.ensureThumbnail(project.id) }
+            }
+        }
+    }
+
     fun setFilter(type: ProjectType?) {
         filter.value = type
     }

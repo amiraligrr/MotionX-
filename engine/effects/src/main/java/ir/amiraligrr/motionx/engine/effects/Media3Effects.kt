@@ -8,7 +8,6 @@ import androidx.media3.transformer.Effects
 import ir.amiraligrr.motionx.core.model.EffectInstance
 import ir.amiraligrr.motionx.core.model.MotionXProject
 import ir.amiraligrr.motionx.core.model.TimelineClip
-import ir.amiraligrr.motionx.core.model.WatermarkCorner
 import java.util.UUID
 
 object Media3Effects {
@@ -16,24 +15,15 @@ object Media3Effects {
     /** Converts the effect stack of one clip to an ordered Media3 effect list. */
     fun clipEffects(clip: TimelineClip): List<Effect> = forInstances(clip.effects)
 
-    /** Composition-wide effects: text, watermark and adjustment-layer style grades. */
+    /** Composition-wide effects: user text and adjustment-layer style grades. */
     fun compositionEffects(
         project: MotionXProject,
-        showWatermark: Boolean,
-        watermarkCorner: WatermarkCorner,
         includeText: Boolean = true,
     ): Effects {
         val effects = mutableListOf<Effect>()
         val overlays = mutableListOf<TextureOverlay>()
         if (includeText) {
             overlays += CompositionOverlays.textOverlays(project)
-        }
-        if (showWatermark) {
-            overlays += CompositionOverlays.watermarkOverlay(
-                width = project.canvas.width,
-                height = project.canvas.height,
-                corner = watermarkCorner,
-            )
         }
         if (overlays.isNotEmpty()) {
             effects += OverlayEffect(overlays)

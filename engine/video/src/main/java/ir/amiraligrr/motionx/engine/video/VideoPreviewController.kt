@@ -10,7 +10,7 @@ import ir.amiraligrr.motionx.core.model.MotionXProject
 
 /**
  * Thin, lifecycle-aware wrapper around Media3's CompositionPlayer. The same
- * Composition used by export is set here, so effects, text and watermark preview
+ * Composition used by export is set here, so effects and text preview
  * exactly as they will be encoded.
  */
 class VideoPreviewController(context: Context) {
@@ -29,11 +29,10 @@ class VideoPreviewController(context: Context) {
         }
     }
 
-    fun setProject(project: MotionXProject, includeWatermark: Boolean) {
+    fun setProject(project: MotionXProject) {
         val composition = CompositionFactory.build(
             context = appContext,
             project = project,
-            includeWatermark = includeWatermark,
             includeText = false,
         )
         setComposition(composition, autoPlay = false)

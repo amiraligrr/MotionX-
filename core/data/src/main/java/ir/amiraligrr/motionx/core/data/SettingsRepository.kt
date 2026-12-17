@@ -10,16 +10,20 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.amiraligrr.motionx.core.model.ExportResolution
+import ir.amiraligrr.motionx.core.model.PreviewQualitySettings
 import ir.amiraligrr.motionx.core.model.VideoCodec
-import ir.amiraligrr.motionx.core.model.WatermarkCorner
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+
+private val PreviewQualityJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
 enum class ThemeMode { SYSTEM, DARK, LIGHT }
 
@@ -32,7 +36,6 @@ enum class AppLanguage(val tag: String) {
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.DARK,
     val language: AppLanguage = AppLanguage.SYSTEM,
-    val watermarkCorner: WatermarkCorner = WatermarkCorner.BOTTOM_END,
     val defaultResolution: ExportResolution = ExportResolution.P1080,
     val defaultFps: Int = 30,
     val defaultCodec: VideoCodec = VideoCodec.H264,
@@ -41,18 +44,19 @@ data class AppSettings(
     val analyticsEnabled: Boolean = false,
     val onboardingCompleted: Boolean = false,
     val hapticsEnabled: Boolean = true,
+    val previewQuality: PreviewQualitySettings = PreviewQualitySettings(),
 )
 
 interface SettingsRepository {
     val settings: Flow<AppSettings>
     suspend fun setThemeMode(mode: ThemeMode)
     suspend fun setLanguage(language: AppLanguage)
-    suspend fun setWatermarkCorner(corner: WatermarkCorner)
     suspend fun setExportDefaults(resolution: ExportResolution, fps: Int, codec: VideoCodec)
     suspend fun setAutoSave(enabled: Boolean)
     suspend fun setRemoteAiConsent(enabled: Boolean)
     suspend fun setAnalyticsEnabled(enabled: Boolean)
     suspend fun setOnboardingCompleted(enabled: Boolean)
+    suspend fun setPreviewQuality(settings: PreviewQualitySettings)
 }
 
 @Singleton
@@ -68,9 +72,6 @@ class DefaultSettingsRepository @Inject constructor(
                 language = prefs[Keys.LANGUAGE]?.let { tag ->
                     AppLanguage.entries.firstOrNull { it.tag == tag }
                 } ?: AppLanguage.SYSTEM,
-                watermarkCorner = prefs[Keys.WATERMARK]?.let {
-                    runCatching { WatermarkCorner.valueOf(it) }.getOrNull()
-                } ?: WatermarkCorner.BOTTOM_END,
                 defaultResolution = prefs[Keys.RESOLUTION]?.let {
                     runCatching { ExportResolution.valueOf(it) }.getOrNull()
                 } ?: ExportResolution.P1080,
@@ -83,6 +84,9 @@ class DefaultSettingsRepository @Inject constructor(
                 analyticsEnabled = prefs[Keys.ANALYTICS] ?: false,
                 onboardingCompleted = prefs[Keys.ONBOARDING] ?: false,
                 hapticsEnabled = prefs[Keys.HAPTICS] ?: true,
+                previewQuality = prefs[Keys.PREVIEW_QUALITY]?.let { raw ->
+                    runCatching { PreviewQualityJson.decodeFromString<PreviewQualitySettings>(raw) }.getOrNull()
+                } ?: PreviewQualitySettings(),
             )
         }
 
@@ -92,10 +96,6 @@ class DefaultSettingsRepository @Inject constructor(
 
     override suspend fun setLanguage(language: AppLanguage) {
         context.settingsStore.edit { it[Keys.LANGUAGE] = language.tag }
-    }
-
-    override suspend fun setWatermarkCorner(corner: WatermarkCorner) {
-        context.settingsStore.edit { it[Keys.WATERMARK] = corner.name }
     }
 
     override suspend fun setExportDefaults(resolution: ExportResolution, fps: Int, codec: VideoCodec) {
@@ -122,10 +122,14 @@ class DefaultSettingsRepository @Inject constructor(
         context.settingsStore.edit { it[Keys.ONBOARDING] = enabled }
     }
 
+    override suspend fun setPreviewQuality(settings: PreviewQualitySettings) {
+        val sanitized = settings.sanitized()
+        context.settingsStore.edit { it[Keys.PREVIEW_QUALITY] = PreviewQualityJson.encodeToString(sanitized) }
+    }
+
     private object Keys {
         val THEME = stringPreferencesKey("theme_mode")
         val LANGUAGE = stringPreferencesKey("language_tag")
-        val WATERMARK = stringPreferencesKey("watermark_corner")
         val RESOLUTION = stringPreferencesKey("export_resolution")
         val FPS = intPreferencesKey("export_fps")
         val CODEC = stringPreferencesKey("export_codec")
@@ -134,5 +138,6 @@ class DefaultSettingsRepository @Inject constructor(
         val ANALYTICS = booleanPreferencesKey("analytics_enabled")
         val ONBOARDING = booleanPreferencesKey("onboarding_completed")
         val HAPTICS = booleanPreferencesKey("haptics")
+        val PREVIEW_QUALITY = stringPreferencesKey("preview_quality_3d")
     }
 }

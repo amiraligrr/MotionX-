@@ -12,7 +12,6 @@ import ir.amiraligrr.motionx.core.data.isActive
 import ir.amiraligrr.motionx.core.model.ExportResolution
 import ir.amiraligrr.motionx.core.model.PremiumState
 import ir.amiraligrr.motionx.core.model.VideoCodec
-import ir.amiraligrr.motionx.core.model.WatermarkCorner
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -44,10 +43,6 @@ class SettingsViewModel @Inject constructor(
 
     fun setLanguage(language: AppLanguage) {
         viewModelScope.launch { settingsRepository.setLanguage(language) }
-    }
-
-    fun setWatermarkCorner(corner: WatermarkCorner) {
-        viewModelScope.launch { settingsRepository.setWatermarkCorner(corner) }
     }
 
     fun setExportDefaults(resolution: ExportResolution, fps: Int, codec: VideoCodec) {

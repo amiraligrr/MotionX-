@@ -307,7 +307,7 @@ class PhotoEditorViewModel @Inject constructor(
                     context = context,
                     sourceUri = uri,
                     document = document,
-                    options = options.copy(includeWatermark = !premium, watermarkCorner = options.watermarkCorner),
+                    options = options,
                     outputFile = file,
                 )
             }.onSuccess { summary ->

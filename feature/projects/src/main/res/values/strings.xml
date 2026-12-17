@@ -33,4 +33,5 @@
     <string name="projects_new_project_title">New video project</string>
     <string name="projects_modified">%1$s</string>
     <string name="projects_no_results">No projects match your search.</string>
+    <string name="projects_3d">3D</string>
 </resources>

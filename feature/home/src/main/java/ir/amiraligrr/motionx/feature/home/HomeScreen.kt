@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -38,6 +40,12 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.VideoCall
+import androidx.compose.material.icons.rounded.ViewInAr
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -80,9 +88,16 @@ import ir.amiraligrr.motionx.core.designsystem.components.MotionXLogo
 import ir.amiraligrr.motionx.core.designsystem.components.NewProjectSheetContent
 import ir.amiraligrr.motionx.core.designsystem.components.PremiumBadge
 import ir.amiraligrr.motionx.core.designsystem.components.StudioIconButton
+import ir.amiraligrr.motionx.core.designsystem.components.PreviewQualityAdvancedControls
+import ir.amiraligrr.motionx.core.designsystem.components.PreviewQualityPresetSelector
+import ir.amiraligrr.motionx.core.designsystem.components.PreviewQualityStatusCard
+import ir.amiraligrr.motionx.core.designsystem.components.formatBytes
 import ir.amiraligrr.motionx.core.designsystem.theme.MotionXHeroGradient
+import ir.amiraligrr.motionx.core.designsystem.theme.SpaceGrotesk
 import ir.amiraligrr.motionx.core.model.AspectPreset
 import ir.amiraligrr.motionx.core.model.CanvasSpec
+import ir.amiraligrr.motionx.core.model.PreviewQualityPreset
+import ir.amiraligrr.motionx.core.model.PreviewQualityPresets
 import ir.amiraligrr.motionx.core.model.ProjectSummary
 import ir.amiraligrr.motionx.core.model.ProjectType
 
@@ -99,6 +114,7 @@ fun HomeRoute(
     onOpenPhotoEditor: (projectId: String, assetId: String) -> Unit,
     onOpenAi: (() -> Unit)? = null,
     onOpenDesign: ((String?) -> Unit)? = null,
+    onOpenThree: (() -> Unit)? = null,
     onOpenPremium: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenProjects: () -> Unit,
@@ -137,9 +153,11 @@ fun HomeRoute(
         onCreatePhoto = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         onOpenProject = onOpenProject,
         onOpenAi = onOpenAi,
+        onOpenThree = onOpenThree,
         onOpenPremium = onOpenPremium,
         onOpenSettings = onOpenSettings,
         onOpenProjects = onOpenProjects,
+        onPreviewQualityChange = viewModel::setPreviewQuality,
         onDismissError = viewModel::clearError,
     )
 
@@ -166,6 +184,7 @@ fun HomeRoute(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     state: HomeUiState,
@@ -178,8 +197,11 @@ fun HomeScreen(
     onOpenProjects: () -> Unit,
     onDismissError: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenThree: (() -> Unit)? = null,
+    onPreviewQualityChange: ((ir.amiraligrr.motionx.core.model.PreviewQualitySettings) -> Unit)? = null,
 ) {
     val accent = MaterialTheme.colorScheme.primary
+    var showQuality by rememberSaveable { mutableStateOf(false) }
     MotionXBackdrop(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -204,11 +226,81 @@ fun HomeScreen(
                     onCreateVideo = onCreateVideo,
                     onCreatePhoto = onCreatePhoto,
                     onOpenAi = onOpenAi,
+                    onOpenThree = onOpenThree,
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
             }
+            item {
+                Spacer(Modifier.height(14.dp))
+                Surface(
+                    onClick = { showQuality = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(R.string.home_preview_quality_title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Text(
+                                    stringResource(R.string.home_preview_quality_sub),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Surface(shape = RoundedCornerShape(9.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)) {
+                                Text(
+                                    state.previewQuality.preset.let { preset ->
+                                        when (preset) {
+                                            PreviewQualityPreset.AUTO -> "Auto"
+                                            PreviewQualityPreset.ULTRA_LOW -> "Ultra Low"
+                                            PreviewQualityPreset.LOW -> "Low"
+                                            PreviewQualityPreset.MEDIUM -> "Medium"
+                                            PreviewQualityPreset.HIGH -> "High"
+                                            PreviewQualityPreset.ULTRA -> "Ultra"
+                                        }
+                                    },
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            state.previewStats?.let { stats ->
+                                String.format(
+                                    java.util.Locale.US,
+                                    "%.1f FPS · %d×%d · %s · heap %s",
+                                    stats.fps, stats.renderWidth, stats.renderHeight,
+                                    stats.status, formatBytes(stats.memoryUsedBytes),
+                                )
+                            } ?: "No preview measured yet — open the 3D Studio to see live FPS, resolution and heap.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                    }
+                }
+            }
 
-            if (state.recentProjects.isNotEmpty()) {
+            if (state.loadingProjects) {
+                item {
+                    ProjectSkeleton(modifier = Modifier.padding(horizontal = 20.dp, vertical = 18.dp))
+                }
+            } else if (state.recentProjects.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(22.dp))
                     Row(
@@ -277,6 +369,49 @@ fun HomeScreen(
                     isPremium = state.isPremium,
                     onClick = onOpenPremium,
                     modifier = Modifier.padding(horizontal = 20.dp),
+                )
+            }
+        }
+    }
+
+    if (showQuality) {
+        ModalBottomSheet(
+            onDismissRequest = { showQuality = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 640.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp),
+            ) {
+                Text(
+                    stringResource(R.string.home_preview_quality_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(R.string.home_preview_quality_sub),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(12.dp))
+                PreviewQualityPresetSelector(
+                    selected = state.previewQuality.preset,
+                    onSelect = { preset ->
+                        onPreviewQualityChange?.invoke(PreviewQualityPresets.settingsFor(preset))
+                    },
+                )
+                Spacer(Modifier.height(10.dp))
+                PreviewQualityStatusCard(settings = state.previewQuality, stats = state.previewStats)
+                Spacer(Modifier.height(14.dp))
+                PreviewQualityAdvancedControls(
+                    settings = state.previewQuality,
+                    onChange = { onPreviewQualityChange?.invoke(it) },
                 )
             }
         }
@@ -414,6 +549,7 @@ private fun StudioHero(
     onCreatePhoto: () -> Unit,
     onOpenAi: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    onOpenThree: (() -> Unit)? = null,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -456,6 +592,14 @@ private fun StudioHero(
                 }
                 drawPath(path2, Color.White.copy(alpha = 0.07f), style = Stroke(width = 1.dp.toPx()))
             }
+            Text(
+                text = "X",
+                fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif,
+                fontWeight = FontWeight.Bold,
+                fontSize = 148.sp,
+                color = Color.White.copy(alpha = 0.035f),
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = 0.dp),
+            )
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -501,6 +645,13 @@ private fun StudioHero(
                         label = stringResource(R.string.home_short_photo),
                         onClick = onCreatePhoto,
                     )
+                    if (onOpenThree != null) {
+                        HeroAction(
+                            icon = Icons.Rounded.ViewInAr,
+                            label = stringResource(R.string.home_short_3d),
+                            onClick = onOpenThree,
+                        )
+                    }
                     if (onOpenAi != null) {
                         HeroAction(
                             icon = Icons.Rounded.AutoAwesome,
@@ -626,7 +777,10 @@ private fun ContinueCard(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     projectMeta(project),
-                    style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Ltr),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        textDirection = TextDirection.Ltr,
+                        fontFamily = SpaceGrotesk,
+                    ),
                     color = Color.White.copy(alpha = 0.72f),
                 )
             }
@@ -717,7 +871,10 @@ private fun ProjectRow(
                 Spacer(Modifier.height(1.dp))
                 Text(
                     projectMeta(project),
-                    style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Ltr),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        textDirection = TextDirection.Ltr,
+                        fontFamily = SpaceGrotesk,
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
@@ -734,6 +891,49 @@ private fun ProjectRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 modifier = Modifier.size(18.dp),
             )
+        }
+    }
+}
+
+@Composable
+private fun ProjectSkeleton(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "skeleton")
+    val alpha by transition.animateFloat(
+        initialValue = 0.22f,
+        targetValue = 0.44f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "skeletonAlpha",
+    )
+    Column(modifier = modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(20.dp)
+                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha), RoundedCornerShape(6.dp)),
+        )
+        Spacer(Modifier.height(12.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(148.dp)
+                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha), RoundedCornerShape(16.dp)),
+        )
+        Spacer(Modifier.height(14.dp))
+        repeat(2) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 94.dp, height = 53.dp)
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha), RoundedCornerShape(9.dp)),
+                )
+                Spacer(Modifier.width(11.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Box(Modifier.fillMaxWidth(0.7f).height(13.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha), RoundedCornerShape(4.dp)))
+                    Spacer(Modifier.height(7.dp))
+                    Box(Modifier.fillMaxWidth(0.45f).height(10.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha), RoundedCornerShape(3.dp)))
+                }
+            }
+            Spacer(Modifier.height(10.dp))
         }
     }
 }
@@ -856,12 +1056,14 @@ private fun projectAccent(type: ProjectType): Color = when (type) {
     ProjectType.VIDEO -> MaterialTheme.colorScheme.primary
     ProjectType.PHOTO -> MaterialTheme.colorScheme.secondary
     ProjectType.DESIGN -> MaterialTheme.colorScheme.tertiary
+    ProjectType.THREE_D -> Color(0xFF22D3EE)
 }
 
 private fun iconFor(type: ProjectType) = when (type) {
     ProjectType.VIDEO -> Icons.Rounded.Movie
     ProjectType.PHOTO -> Icons.Rounded.PhotoCamera
     ProjectType.DESIGN -> Icons.Rounded.FolderOpen
+    ProjectType.THREE_D -> Icons.Rounded.ViewInAr
 }
 
 @Composable

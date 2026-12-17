@@ -23,7 +23,8 @@ data class MotionXProject(
     val globalEffects: List<EffectInstance> = emptyList(),
     val photo: PhotoDocument? = null,
     val design: DesignDocument? = null,
-    val watermark: WatermarkCorner = WatermarkCorner.BOTTOM_END,
+    /** 3D studio document. Present for [ProjectType.THREE_D] projects. */
+    val scene3d: Scene3DDocument? = null,
     val createdAt: Long = 0L,
     val updatedAt: Long = 0L,
     val thumbnailPath: String? = null,
@@ -54,6 +55,7 @@ enum class ProjectType {
     @SerialName("video") VIDEO,
     @SerialName("photo") PHOTO,
     @SerialName("design") DESIGN,
+    @SerialName("three_d") THREE_D,
 }
 
 @Serializable
@@ -327,9 +329,6 @@ data class DesignLayer(
 enum class DesignLayerType { TEXT, SHAPE, IMAGE, STICKER }
 
 @Serializable
-enum class WatermarkCorner { TOP_START, TOP_END, BOTTOM_START, BOTTOM_END }
-
-@Serializable
 enum class VideoCodec { H264, HEVC }
 
 @Serializable
@@ -347,7 +346,6 @@ data class VideoExportOptions(
     val fps: Int = 30,
     val bitrate: Int = 0,
     val codec: VideoCodec = VideoCodec.H264,
-    val includeWatermark: Boolean = true,
 )
 
 @Serializable

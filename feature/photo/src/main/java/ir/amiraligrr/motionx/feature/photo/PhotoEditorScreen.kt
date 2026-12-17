@@ -309,7 +309,6 @@ fun PhotoEditorRoute(
         ) {
             PhotoExportSheet(
                 export = state.export,
-                isPremium = state.isPremium,
                 document = state.document,
                 onExport = { viewModel.export(it) },
                 onDismiss = {
@@ -865,7 +864,6 @@ private fun AddTextDialog(
 @Composable
 private fun PhotoExportSheet(
     export: PhotoExportUiState,
-    isPremium: Boolean,
     document: ir.amiraligrr.motionx.core.model.PhotoDocument?,
     onExport: (PhotoExportOptions) -> Unit,
     onDismiss: () -> Unit,
@@ -937,23 +935,6 @@ private fun PhotoExportSheet(
                         MotionXChip(text = label, selected = size == value, onClick = { size = value })
                     }
                 }
-                Spacer(Modifier.height(10.dp))
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = if (isPremium) MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f)
-                    else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.1f),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(
-                        stringResource(
-                            if (isPremium) R.string.photo_export_watermark_removed
-                            else R.string.photo_export_watermark_added
-                        ),
-                        modifier = Modifier.padding(10.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isPremium) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary,
-                    )
-                }
                 Spacer(Modifier.height(12.dp))
                 MotionXPrimaryButton(
                     text = stringResource(R.string.photo_export_button),
@@ -964,7 +945,6 @@ private fun PhotoExportSheet(
                                 format = format,
                                 quality = quality.toInt(),
                                 targetLongSide = size,
-                                includeWatermark = !isPremium,
                             )
                         )
                     },

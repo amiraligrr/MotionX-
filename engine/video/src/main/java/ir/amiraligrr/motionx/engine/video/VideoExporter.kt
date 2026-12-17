@@ -45,7 +45,6 @@ class VideoExporter(private val context: Context) {
     suspend fun export(
         project: MotionXProject,
         options: VideoExportOptions,
-        includeWatermark: Boolean,
         outputFile: File,
         onProgress: (Float) -> Unit,
     ): ExportSummary = withContext(Dispatchers.Main) {
@@ -62,12 +61,10 @@ class VideoExporter(private val context: Context) {
         val composition = CompositionFactory.build(
             context = context,
             project = project,
-            includeWatermark = includeWatermark,
             target = CompositionFactory.ExportTarget(
                 width = target.first,
                 height = target.second,
                 fps = options.fps,
-                includeWatermark = includeWatermark,
             ),
         )
 
